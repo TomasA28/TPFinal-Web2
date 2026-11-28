@@ -59,8 +59,6 @@ class ReportesController
             $partidaId = 0;
         }
 
-        $urlVolver = self::urlVolver(Request::post('volver') ?? Request::get('volver'), $partidaId);
-
         $resultado = $this->model->crear($usuarioId, $preguntaId, $motivo, $detalle, $partidaId);
 
         if ($resultado['ok']) {
@@ -123,28 +121,24 @@ class ReportesController
     }
 
     /**
-     * El destino del botón "Volver" viaja en la URL del reporte (y en el form)
-     * para que apunte siempre al resumen del que se salió, no al lobby fijo.
-     * Solo se aceptan rutas internas para no permitir redirecciones externas.
+     * El estado de una partida persistida tiene prioridad sobre el destino enviado
+     * por el navegador. La ruleta solo admite volver al juego mientras siga activa.
      */
-    private static function urlVolver($valor, $partidaId)
+    private static function urlVolver($valor, $partidaId, $estadoPartida = null)
     {
-        if (is_string($valor) && self::esUrlInterna($valor)) {
-            return $valor;
+        if ((int) $partidaId > 0) {
+            return $estadoPartida === 'en_curso'
+                ? '/partida/jugar?id=' . (int) $partidaId
+                : '/lobby/show';
         }
 
-        if ((int) $partidaId > 0) {
-            return '/partida/resultado?id=' . (int) $partidaId;
+        if (
+            $valor === '/juego/jugar'
+            && (isset($_SESSION['puntaje_actual']) || isset($_SESSION['preguntas_vistas']))
+        ) {
+            return '/juego/jugar';
         }
 
         return '/lobby/show';
-    }
-
-    private static function esUrlInterna($valor)
-    {
-        return $valor !== ''
-            && strpos($valor, '/') === 0
-            && strpos($valor, '//') !== 0
-            && preg_match('/[\r\n\\\\]/', $valor) !== 1;
     }
 }
