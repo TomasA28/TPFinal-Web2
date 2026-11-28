@@ -99,6 +99,40 @@ class JuegoModel
         return $this->database->queryOne($sql, $params);
     }
 
+    public function getPreguntasPorIds($ids)
+    {
+        $ids = array_values(array_unique(array_map('intval', (array) $ids)));
+        $ids = array_values(array_filter($ids, function ($id) {
+            return $id > 0;
+        }));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $marcas = implode(',', array_fill(0, \count($ids), '?'));
+        $filas = $this->database->queryAll(
+            "SELECT id, descripcion, categoria
+             FROM preguntas
+             WHERE id IN ($marcas)",
+            $ids
+        );
+
+        $porId = [];
+        foreach ($filas as $fila) {
+            $porId[(int) $fila['id']] = $fila;
+        }
+
+        $ordenadas = [];
+        foreach ($ids as $id) {
+            if (isset($porId[$id])) {
+                $ordenadas[] = $porId[$id];
+            }
+        }
+
+        return $ordenadas;
+    }
+
     public function procesarRespuesta($respuestaElegida, $preguntaId, $usuarioId)
     {
         $preguntaId = (int) $preguntaId;

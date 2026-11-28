@@ -59,6 +59,8 @@ class ReportesController
             $partidaId = 0;
         }
 
+        $urlVolver = self::urlVolver(Request::post('volver') ?? Request::get('volver'), $partidaId);
+
         $resultado = $this->model->crear($usuarioId, $preguntaId, $motivo, $detalle, $partidaId);
 
         if ($resultado['ok']) {
@@ -95,8 +97,8 @@ class ReportesController
         $motivos = [];
         foreach (ReportesModel::motivos() as $valor => $texto) {
             $motivos[] = [
-                'valor'        => $valor,
-                'texto'        => $texto,
+                'valor' => $valor,
+                'texto' => $texto,
                 'seleccionado' => ($motivo ?? '') === $valor,
             ];
         }
@@ -104,41 +106,45 @@ class ReportesController
         $exitoCorrecto = $exito !== null;
 
         $this->render->renderiza('reporteView', [
-            'exito'           => $exito,
-            'error'           => $error,
-            'ya_reportada'   => $yaReportada,
+            'exito' => $exito,
+            'error' => $error,
+            'ya_reportada' => $yaReportada,
             'tiene_pregunta' => $tienePregunta,
             'pregunta_descripcion' => $pregunta['descripcion'] ?? '',
-            'pregunta_categoria'  => $pregunta['categoria'] ?? '',
-            'pregunta_id'            => $pregunta !== null ? (int) $pregunta['id'] : $preguntaId,
-            'partida_id'             => $partidaId,
-            'motivos'         => $motivos,
-            'detalle'         => $detalle ?? '',
-            'url_volver'      => $urlVolver,
+            'pregunta_categoria' => $pregunta['categoria'] ?? '',
+            'pregunta_id' => $pregunta !== null ? (int) $pregunta['id'] : $preguntaId,
+            'partida_id' => $partidaId,
+            'motivos' => $motivos,
+            'detalle' => $detalle ?? '',
+            'url_volver' => $urlVolver,
             'url_volver_es_lobby' => $urlVolver === '/lobby/show',
             'exito_correcto' => $exitoCorrecto,
         ]);
     }
 
     /**
-     * El estado de una partida persistida tiene prioridad sobre el destino enviado
-     * por el navegador. La ruleta solo admite volver al juego mientras siga activa.
+     * El destino del botón "Volver" viaja en la URL del reporte (y en el form)
+     * para que apunte siempre al resumen del que se salió, no al lobby fijo.
+     * Solo se aceptan rutas internas para no permitir redirecciones externas.
      */
-    private static function urlVolver($valor, $partidaId, $estadoPartida = null)
+    private static function urlVolver($valor, $partidaId)
     {
         if ((int) $partidaId > 0) {
-            return $estadoPartida === 'en_curso'
-                ? '/partida/jugar?id=' . (int) $partidaId
-                : '/lobby/show';
+            return '/partida/resultado?id=' . (int) $partidaId;
         }
 
-        if (
-            $valor === '/juego/jugar'
-            && (isset($_SESSION['puntaje_actual']) || isset($_SESSION['preguntas_vistas']))
-        ) {
-            return '/juego/jugar';
+        if (is_string($valor) && self::esUrlInterna($valor)) {
+            return $valor;
         }
 
         return '/lobby/show';
+    }
+
+    private static function esUrlInterna($valor)
+    {
+        return $valor !== ''
+            && strpos($valor, '/') === 0
+            && strpos($valor, '//') !== 0
+            && preg_match('/[\r\n\\\\]/', $valor) !== 1;
     }
 }
