@@ -6,6 +6,8 @@ use Request;
 
 class JuegoController
 {
+    private const SEGUNDOS_POR_PREGUNTA = 30;
+
     private $categorias = [
         'historia' => 'Historia',
         'cultura' => 'Cultura',
@@ -309,16 +311,38 @@ class JuegoController
 
     private function renderizarPregunta($pregunta, $expiraEn)
     {
+        $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
+        $categoria = (string) $pregunta['categoria'];
+
         $this->render->renderiza('juegoView', [
             'id' => $pregunta['id'],
-            'categoria' => strtolower($pregunta['categoria']),
+            'categoria' => strtolower($categoria),
+            'color' => $this->colorCategoria($categoria),
             'pregunta' => $pregunta['descripcion'],
             'opcionA' => $pregunta['opcion_a'],
             'opcionB' => $pregunta['opcion_b'],
             'opcionC' => $pregunta['opcion_c'],
             'opcionD' => $pregunta['opcion_d'],
             'expira_en_ms' => (int) $expiraEn * 1000,
+            'segundos' => max(0, (int) $expiraEn - time()),
+            'segundos_totales' => self::SEGUNDOS_POR_PREGUNTA,
+            'usuario' => $_SESSION['usuario'] ?? '',
+            'puntaje_actual' => (int) ($_SESSION['puntaje_actual'] ?? 0),
+            'trampitas' => $this->trampitasModel->getSaldo($usuarioId),
         ]);
+    }
+
+    private function colorCategoria($categoria)
+    {
+        $colores = [
+            'historia' => '#e67e22',
+            'cultura' => '#2980b9',
+            'deporte' => '#27ae60',
+            'arte' => '#8e44ad',
+            'ciencia' => '#16a085',
+        ];
+
+        return $colores[strtolower((string) $categoria)] ?? '#7f8c8d';
     }
 
 

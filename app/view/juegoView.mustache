@@ -1,50 +1,85 @@
 <link rel="stylesheet" href="/public/css/juego.css">
-<main class="w3-content juego-contenedor">
+<button class="control-audio" type="button" data-audio-toggle aria-pressed="false">Silenciar música</button>
+<div class="w3-content" style="max-width:600px" data-safe-back="/juego/jugar">
+
     {{#error_respuesta}}
-        <div class="resultado-juego resultado-juego--incorrecto" role="alert">
+        <div class="panel-partida feedback es-tiempo" role="alert">
+            <h2 class="titulo">Atención</h2>
             <p>{{error_respuesta}}</p>
-            <a href="/juego/jugar" class="w3-button btn-cancha w3-round">Volver a la ruleta</a>
+            <a href="/juego/jugar" class="btn-accion">Volver a la ruleta</a>
         </div>
     {{/error_respuesta}}
+
     {{#es_correcta}}
-        <div class="resultado-juego" role="status">
-            <strong>Respuesta Correcta! </strong>
-            <p>Tu puntaje actual es: {{puntaje_actual}}</p>
-            <a href="/juego/jugar" class="w3-button btn-cancha w3-round">Siguiente pregunta</a>
+        <div class="panel-partida feedback es-ok" role="status">
+            <h2 class="titulo">Respuesta Correcta!</h2>
+            <p>Tu puntaje actual es: <strong>{{puntaje_actual}}</strong></p>
+            <a href="/juego/jugar" class="btn-accion">Siguiente pregunta</a>
         </div>
     {{/es_correcta}}
 
     {{#es_incorrecta}}
-        <div class="resultado-juego resultado-juego--incorrecto" role="status">
-            <strong>Respuesta Incorrecta! </strong>
-            <p>Hiciste un total de: {{puntaje_final}} puntos. </p>
-            <a href="/lobby/show" class="w3-button btn-cancha w3-round">Volver al Lobby</a>
+        <div class="panel-partida feedback es-mal" role="status">
+            <h2 class="titulo">Respuesta Incorrecta!</h2>
+            <p>Hiciste un total de: <strong>{{puntaje_final}}</strong> puntos.</p>
+            <a href="/lobby/show" class="btn-accion">Volver al Lobby</a>
         </div>
     {{/es_incorrecta}}
+
     {{#sin_pregunta}}
-        <div class="resultado-juego resultado-juego--incorrecto" role="alert">
-            <h2>No hay preguntas disponibles</h2>
+        <div class="panel-partida feedback es-tiempo" role="alert">
+            <h2 class="titulo">No hay preguntas disponibles</h2>
             <p>Todavía no hay preguntas cargadas para la categoría {{categoria_sin_preguntas}}.</p>
-            <a href="/juego/jugar" class="w3-button btn-cancha w3-round">Volver a la ruleta</a>
+            <a href="/juego/jugar" class="btn-accion">Volver a la ruleta</a>
         </div>
     {{/sin_pregunta}}
-    {{#pregunta}}
-        <section class="juego-tarjeta juego-tarjeta--{{categoria}} w3-card w3-padding-24">
-            <p class="juego-categoria">Categoría: {{categoria}}</p>
-            <p class="pregunta-texto">{{pregunta}}</p>
-            <p class="temporizador-pregunta" role="timer" aria-live="polite">
-                Tiempo restante: <span id="tiempo-restante">30</span> segundos
-            </p>
 
-            <form id="form-respuesta" action="/juego/procesarRespuesta" method="POST" class="opciones-juego">
+    {{#pregunta}}
+        <div class="panel-partida" style="--cat: {{color}}">
+            <div class="marcador">
+                <div><b>{{usuario}}</b> <span class="puntos">{{puntaje_actual}}</span></div>
+                <div>🎯 <span>Modo solitario</span></div>
+            </div>
+
+            <div class="fila-categoria">
+                <span class="chip-categoria">{{categoria}}</span>
+                <small>Ruleta · {{segundos_totales}} s por pregunta</small>
+            </div>
+
+            <div class="reloj"><div id="barra-tiempo" class="reloj-barra"></div></div>
+            <p class="reloj-texto">⏱️ <span id="segundos">{{segundos}}</span> s</p>
+
+            <h3 class="enunciado">{{pregunta}}</h3>
+
+            <form id="form-respuesta" action="/juego/procesarRespuesta" method="POST">
                 <input type="hidden" name="pregunta_id" value="{{id}}">
 
-                <button type="submit" name="respuesta" value="A" class="btn-opcion">{{opcionA}}</button>
-                <button type="submit" name="respuesta" value="B" class="btn-opcion">{{opcionB}}</button>
-                <button type="submit" name="respuesta" value="C" class="btn-opcion">{{opcionC}}</button>
-                <button type="submit" name="respuesta" value="D" class="btn-opcion">{{opcionD}}</button>
+                <button type="submit" name="respuesta" value="A" class="opcion">
+                    <span class="letra">A</span>
+                    <span>{{opcionA}}</span>
+                </button>
+                <button type="submit" name="respuesta" value="B" class="opcion">
+                    <span class="letra">B</span>
+                    <span>{{opcionB}}</span>
+                </button>
+                <button type="submit" name="respuesta" value="C" class="opcion">
+                    <span class="letra">C</span>
+                    <span>{{opcionC}}</span>
+                </button>
+                <button type="submit" name="respuesta" value="D" class="opcion">
+                    <span class="letra">D</span>
+                    <span>{{opcionD}}</span>
+                </button>
             </form>
-        </section>
+
+            <form action="/juego/usarTrampita" method="POST" class="form-trampita">
+                <button type="submit" name="usar_trampita" value="1"
+                        class="opcion opcion-trampita" {{^trampitas}}disabled{{/trampitas}}>
+                    <span class="letra">🪄</span>
+                    <span>Usar trampita (te quedan {{trampitas}})</span>
+                </button>
+            </form>
+        </div>
     {{/pregunta}}
 
     <dialog id="resultado-modal" class="resultado-modal {{resultado_clase}}" aria-modal="true" aria-labelledby="resultado-modal-titulo" {{#resultado_modal}}open{{/resultado_modal}}>
@@ -59,7 +94,10 @@
             <p id="resultado-modal-error" class="resultado-modal__error" role="alert" hidden></p>
         </div>
     </dialog>
-</main>
+</div>
+
+<script src="/public/js/audio-control.js" defer></script>
+<script src="/public/js/bloqueo-atras.js" defer></script>
 
 <script>
     (() => {
@@ -89,8 +127,8 @@
         }
 
         const answerButtons = form.querySelectorAll('button[name="respuesta"]');
-        const title = document.getElementById('resultado-modal-titulo');
         const icon = document.getElementById('resultado-modal-icono');
+        const title = document.getElementById('resultado-modal-titulo');
         const message = document.getElementById('resultado-modal-mensaje');
         const score = document.getElementById('resultado-modal-puntaje');
         const suffix = document.getElementById('resultado-modal-sufijo');
@@ -169,21 +207,29 @@
 <script>
     (() => {
         const form = document.getElementById('form-respuesta');
-        const timer = document.getElementById('tiempo-restante');
+        const spanSeg = document.getElementById('segundos');
+        const barra = document.getElementById('barra-tiempo');
         const expiresAt = {{expira_en_ms}};
+        const total = {{segundos_totales}};
         let submittedOnTimeout = false;
         let intervalId = null;
 
-        const updateTimer = () => {
+        const pintar = (restante) => {
+            spanSeg.textContent = restante;
+            barra.style.width = Math.max(0, Math.min(100, (restante / total) * 100)) + '%';
+            barra.classList.toggle('urgente', restante <= 5);
+        };
+
+        const actualizar = () => {
             if (form.dataset.responseSubmitted === 'true') {
                 window.clearInterval(intervalId);
                 return;
             }
 
-            const secondsRemaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-            timer.textContent = secondsRemaining;
+            const restante = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+            pintar(restante);
 
-            if (secondsRemaining === 0 && !submittedOnTimeout) {
+            if (restante === 0 && !submittedOnTimeout) {
                 submittedOnTimeout = true;
                 window.clearInterval(intervalId);
                 window.alert('¡Se acabó el tiempo!');
@@ -191,9 +237,10 @@
             }
         };
 
-        updateTimer();
+        pintar({{segundos}});
+        actualizar();
         if (!submittedOnTimeout) {
-            intervalId = window.setInterval(updateTimer, 250);
+            intervalId = window.setInterval(actualizar, 250);
         }
     })();
 </script>
