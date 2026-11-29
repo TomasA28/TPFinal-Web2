@@ -27,7 +27,12 @@ CREATE TABLE usuarios (
     fotoDePerfil VARCHAR(255),
     rol ENUM('jugador','editor','administrador') NOT NULL DEFAULT 'jugador',
     token VARCHAR(255) NULL,
-    activo TINYINT(1) NOT NULL
+    activo TINYINT(1) NOT NULL,
+    es_bot TINYINT(1) NOT NULL DEFAULT 0,
+    habilidad DECIMAL(3,2) NULL,
+    fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    pais VARCHAR(80) NULL,
+    ciudad VARCHAR(80) NULL
 );
 
 INSERT INTO usuarios (nombre, apellido, fechaNacimiento, sexo, lat, lng,
@@ -48,6 +53,7 @@ CREATE TABLE preguntas (
     origen ENUM('directa', 'sugerencia') NOT NULL DEFAULT 'directa',
     activa TINYINT(1) NOT NULL DEFAULT 1,
     creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_preguntas_creador
         FOREIGN KEY (creado_por) REFERENCES usuarios(id) ON DELETE SET NULL
 );
@@ -86,22 +92,6 @@ CREATE TABLE preguntas_activas (
     CONSTRAINT fk_preguntas_activas_pregunta
         FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE
 );
-
-CREATE TABLE respuestas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
-    pregunta_id INT NOT NULL,
-    es_correcta BOOLEAN NOT NULL,
-    con_trampita BOOLEAN NOT NULL DEFAULT 0,
-    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_respuestas_usuario
-        FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-    CONSTRAINT fk_respuestas_pregunta
-        FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE,
-    INDEX idx_respuestas_pregunta (pregunta_id),
-    INDEX idx_respuestas_usuario (usuario_id)
-);
-
 
 INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria) VALUES 
 -- HISTORIA
@@ -278,8 +268,35 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
 
 CREATE TABLE partida (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    fecha DATETIME DEFAULT CURRENT_TIMESTAMP
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    tipo ENUM('solo','vs_jugador','vs_bot') NOT NULL DEFAULT 'solo',
+    estado ENUM('pendiente','en_curso','finalizada') NOT NULL DEFAULT 'en_curso',
+    orden_actual INT NOT NULL DEFAULT 1,
+    total_preguntas INT NOT NULL DEFAULT 10,
+    ganador_id INT NULL,
+    CONSTRAINT fk_partida_ganador FOREIGN KEY (ganador_id) REFERENCES usuarios(id)
 );
+
+CREATE TABLE respuestas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    pregunta_id INT NOT NULL,
+    es_correcta BOOLEAN NOT NULL,
+    con_trampita BOOLEAN NOT NULL DEFAULT 0,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    partida_id INT NULL,
+    respuesta_elegida CHAR(1) NULL,
+    CONSTRAINT fk_respuestas_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    CONSTRAINT fk_respuestas_pregunta
+        FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE,
+    CONSTRAINT fk_respuestas_partida
+        FOREIGN KEY (partida_id) REFERENCES partida(id) ON DELETE CASCADE,
+    INDEX idx_respuestas_pregunta (pregunta_id),
+    INDEX idx_respuestas_usuario (usuario_id),
+    UNIQUE KEY uq_resp_partida (partida_id, pregunta_id, usuario_id)
+);
+
 
 CREATE TABLE partida_jugador (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -290,8 +307,6 @@ CREATE TABLE partida_jugador (
     CONSTRAINT fk_pj_partida FOREIGN KEY (partida_id) REFERENCES partida(id) ON DELETE CASCADE,
     CONSTRAINT fk_pj_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
-
-
 
 CREATE TABLE compra_trampitas
 (
@@ -310,7 +325,8 @@ CREATE TABLE compra_trampitas
     CONSTRAINT chk_compra_estado
         CHECK (estado IN ('pendiente', 'confirmada', 'rechazada', 'reembolsada')),
     CONSTRAINT fk_compra_usuario
-        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+    INDEX idx_compra_fecha (fecha)
 );
 
 CREATE TABLE movimiento_trampitas
@@ -320,32 +336,16 @@ CREATE TABLE movimiento_trampitas
     tipo       VARCHAR(20) NOT NULL,
     cantidad   INT         NOT NULL,
     fecha      TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+    partida_id INT         NULL,
+    pregunta_id INT        NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+    INDEX idx_mov_usuario (usuario_id),
+    INDEX idx_mov_fecha (fecha)
 );
-
-
-ALTER TABLE usuarios
-ADD es_bot TINYINT(1) NOT NULL DEFAULT 0,
-ADD habilidad DECIMAL(3,2) NULL;
-
-
 
 INSERT INTO usuarios (nombre, apellido, fechaNacimiento, sexo, lat, lng,mail, password, usuario, fotoDePerfil, token, activo, es_bot, habilidad)
 VALUES('Botito',   'Bot', '2000-01-01', 0, '0', '0', 'botito@bot.local',   '!', 'Botito',      'bot.png', NULL, 1, 1, 0.50),
 ('Einstein', 'Bot', '2000-01-01', 0, '0', '0', 'einstein@bot.local', '!', 'EinsteinBot', 'bot.png', NULL, 1, 1, 0.90);
-
-
-
-ALTER TABLE partida
-ADD tipo ENUM('solo','vs_jugador','vs_bot') NOT NULL DEFAULT 'solo',
-ADD estado ENUM('pendiente','en_curso','finalizada') NOT NULL DEFAULT 'en_curso',
-ADD orden_actual INT NOT NULL DEFAULT 1,
-ADD total_preguntas INT NOT NULL DEFAULT 10,
-ADD ganador_id INT NULL,
-ADD CONSTRAINT fk_partida_ganador FOREIGN KEY (ganador_id) REFERENCES usuarios(id);
-
-
 
 CREATE TABLE partida_pregunta (
 partida_id INT NOT NULL,
@@ -356,25 +356,7 @@ CONSTRAINT fk_pp_partida  FOREIGN KEY (partida_id)  REFERENCES partida(id)   ON 
 CONSTRAINT fk_pp_pregunta FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE
 );
 
-
-
-ALTER TABLE respuestas
-ADD partida_id INT NULL,
-ADD respuesta_elegida CHAR(1) NULL,
-ADD CONSTRAINT fk_respuestas_partida FOREIGN KEY (partida_id) REFERENCES partida(id) ON DELETE CASCADE;
-
-
 UPDATE preguntas SET categoria = 'Deporte' WHERE categoria = 'Deportes';
-
-
-ALTER TABLE respuestas
-ADD UNIQUE KEY uq_resp_partida (partida_id, pregunta_id, usuario_id);
-
--- Partidas vs_bot: se registra si la respuesta usó trampita (el bot lo usa para su ratio).
--- IF NOT EXISTS para no romper instalaciones que ya tienen la columna.
-ALTER TABLE respuestas
-ADD COLUMN IF NOT EXISTS con_trampita BOOLEAN NOT NULL DEFAULT 0;
-
 
 CREATE TABLE reportes_preguntas (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -397,53 +379,8 @@ CREATE TABLE reportes_preguntas (
     INDEX idx_reportes_estado (estado)
 );
 
-ALTER TABLE usuarios
-    ADD fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    ADD pais VARCHAR(80) NULL,
-    ADD ciudad VARCHAR(80) NULL;
-
 -- Semilla: ubicacion del admin (evita "Sin dato" en el reporte)
 UPDATE usuarios SET pais = 'Argentina', ciudad = 'Buenos Aires'
     WHERE usuario = 'admin';
 
-ALTER TABLE preguntas
-    ADD fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
-
-ALTER TABLE movimiento_trampitas
-    ADD partida_id INT NULL,
-    ADD pregunta_id INT NULL,
-    ADD INDEX idx_mov_usuario (usuario_id),
-    ADD INDEX idx_mov_fecha (fecha);
-
-ALTER TABLE compra_trampitas ADD INDEX idx_compra_fecha (fecha);
-
 INSERT INTO movimiento_trampitas (usuario_id, tipo, cantidad) VALUES (1, 'compra', 3);
-
--- (columna 'activa' ya esta incluida en CREATE TABLE preguntas; ALTER redundante eliminado)
-
-
-
-CREATE TABLE IF NOT EXISTS preguntas_sugeridas (
-                                     id INT AUTO_INCREMENT PRIMARY KEY,
-                                     usuario_id INT NOT NULL,
-                                     descripcion TEXT NOT NULL,
-                                     opcion_a VARCHAR(255) NOT NULL,
-                                     opcion_b VARCHAR(255) NOT NULL,
-                                     opcion_c VARCHAR(255) NOT NULL,
-                                     opcion_d VARCHAR(255) NOT NULL,
-                                     respuesta_correcta CHAR(1) NOT NULL,
-                                     categoria VARCHAR(50) NOT NULL,
-                                     estado ENUM('pendiente', 'aprobada', 'rechazada') NOT NULL DEFAULT 'pendiente',
-                                     motivo_rechazo TEXT NULL,
-                                     revisado_por INT NULL,
-                                     revisado_en DATETIME NULL,
-                                     pregunta_id INT NULL,
-                                     creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                                     CONSTRAINT fk_sugerencias_usuario
-                                         FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-                                     CONSTRAINT fk_sugerencias_revisor
-                                         FOREIGN KEY (revisado_por) REFERENCES usuarios(id) ON DELETE SET NULL,
-                                     CONSTRAINT fk_sugerencias_pregunta
-                                         FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE SET NULL,
-                                     INDEX idx_sugerencias_estado (estado)
-);
