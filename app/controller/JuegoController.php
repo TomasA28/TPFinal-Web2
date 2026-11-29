@@ -28,11 +28,32 @@ class JuegoController
     }
     public function jugar()
     {
+        $this->evitarCache();
+        $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
+        if ($this->juegoModel->tienePartidaVsBotActiva($usuarioId)) {
+            Redirect::to('/partida/jugar');
+            return;
+        }
         if (!isset($_SESSION['puntaje_actual'])) {
             $_SESSION['puntaje_actual'] = 0;
         }
 
-        $this->render->renderiza('ruletaView');
+        $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
+        $preguntaId = $this->juegoModel->getPreguntaIdActiva($usuarioId);
+        if ($preguntaId !== null) {
+            $_SESSION['partida_ruleta_en_curso'] = true;
+            $pregunta = $this->juegoModel->getPreguntaActiva($usuarioId, $preguntaId);
+            if ($pregunta !== null) {
+                $_SESSION['pregunta_activa_id'] = $preguntaId;
+                $_SESSION['pregunta_activa_expira_en'] = (int) $pregunta['expira_en'];
+                $this->renderizarPregunta($pregunta, $_SESSION['pregunta_activa_expira_en']);
+                return;
+            }
+        }
+
+        $avisoModo = $_SESSION['aviso_modo'] ?? null;
+        unset($_SESSION['aviso_modo']);
+        $this->render->renderiza('ruletaView', ['aviso_modo' => $avisoModo]);
     }
 
     public function nuevaPartida()
@@ -42,16 +63,46 @@ class JuegoController
             return;
         }
 
+        $this->evitarCache();
+        $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
+        if ($this->juegoModel->tienePartidaVsBotActiva($usuarioId)) {
+            if (!$this->juegoModel->cerrarPartidaVsBotActiva($usuarioId)) {
+                Redirect::to('/partida/jugar');
+                return;
+            }
+            unset(
+                $_SESSION['preguntas_vistas'],
+                $_SESSION['puntaje_actual'],
+                $_SESSION['pregunta_activa_id'],
+                $_SESSION['pregunta_activa_expira_en']
+            );
+            $_SESSION['partida_ruleta_en_curso'] = false;
+            $_SESSION['aviso_modo'] = 'La partida contra el bot se cerró al iniciar el modo solo.';
+        }
+        if ($this->juegoModel->getPreguntaIdActiva($usuarioId) !== null) {
+            Redirect::to('/juego/jugar');
+            return;
+        }
+        if (!empty($_SESSION['partida_ruleta_en_curso'])) {
+            Redirect::to('/juego/jugar');
+            return;
+        }
         $this->juegoModel->limpiarPreguntaActiva((int) $_SESSION['usuario_id']);
         unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
         $_SESSION['preguntas_vistas'] = [];
         $_SESSION['puntaje_actual'] = 0;
+        $_SESSION['partida_ruleta_en_curso'] = true;
         unset($_SESSION['ultimo_resumen'], $_SESSION['ultimo_resumen_puntaje']);
         $this->jugar();
     }
 
     public function procesarPregunta()
     {
+        $this->evitarCache();
+        if ($this->juegoModel->tienePartidaVsBotActiva((int) ($_SESSION['usuario_id'] ?? 0))) {
+            Redirect::to('/partida/jugar');
+            return;
+        }
         if (isset($_SESSION['pregunta_activa_id'])) {
             $pregunta = $this->juegoModel->getPreguntaActiva(
                 $_SESSION['usuario_id'],
@@ -79,6 +130,7 @@ class JuegoController
         }
 
         $categoria = $this->categorias[$categoriaElegida];
+        $_SESSION['partida_ruleta_en_curso'] = true;
         $pregunta = $this->juegoModel->getPreguntaAleatoria(
             $categoria,
             $_SESSION['usuario_id']
@@ -102,6 +154,12 @@ class JuegoController
 
     public function procesarRespuesta()
     {
+        $this->evitarCache();
+        if ($this->juegoModel->tienePartidaVsBotActiva((int) ($_SESSION['usuario_id'] ?? 0))) {
+            Redirect::to('/partida/jugar');
+            return;
+        }
+
         $esAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
         $respuestaElegida = Request::post('respuesta');
@@ -123,13 +181,12 @@ class JuegoController
             return;
         }
 
-        $esCorrecta = $this->juegoModel->procesarRespuesta(
+        $resultado = $this->juegoModel->procesarRespuesta(
             $respuestaElegida,
-            $preguntaId,
             $_SESSION['usuario_id']
         );
 
-        if ($esCorrecta === null) {
+        if ($resultado === null) {
             $mensajeError = 'No se pudo registrar la respuesta. Volvé a elegir una pregunta.';
             if ($esAjax) {
                 $this->responderAjax(['error' => $mensajeError], 422);
@@ -141,6 +198,9 @@ class JuegoController
             ]);
             return;
         }
+
+        $preguntaId = (int) $resultado['pregunta_id'];
+        $esCorrecta = (bool) $resultado['es_correcta'];
 
         unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
 
@@ -173,7 +233,6 @@ class JuegoController
                 'pregunta_id' => (int) $preguntaId,
             ];
         } else {
-
             $usuarioId = $_SESSION['usuario_id'];
             $puntajeFinal = $_SESSION['puntaje_actual'];
             $puntajeFinal === null ? $puntajeFinal = 0 : $puntajeFinal;
@@ -182,7 +241,6 @@ class JuegoController
 
             $resumen = $this->juegoModel->getPreguntasPorIds($_SESSION['preguntas_vistas']);
 
-            // Guardamos el resumen para poder volver a él desde el formulario de reporte.
             $_SESSION['ultimo_resumen'] = $resumen;
             $_SESSION['ultimo_resumen_puntaje'] = $puntajeFinal;
 
@@ -202,6 +260,7 @@ class JuegoController
             ];
 
             unset($_SESSION['preguntas_vistas'], $_SESSION['puntaje_actual']);
+            $_SESSION['partida_ruleta_en_curso'] = false;
         }
 
         if ($esAjax) {
@@ -229,6 +288,7 @@ class JuegoController
      */
     public function resumen()
     {
+        $this->evitarCache();
         if (!isset($_SESSION['usuario_id'])) {
             Redirect::to('/login/show');
             return;
@@ -264,13 +324,15 @@ class JuegoController
 
     public function usarTrampita()
     {
+        $this->evitarCache();
         $uid = (int) $_SESSION['usuario_id'];
-        $preguntaId = (int) Request::post('pregunta_id');
+        if ($this->juegoModel->tienePartidaVsBotActiva($uid)) {
+            Redirect::to('/partida/jugar');
+            return;
+        }
+        $preguntaId = $this->juegoModel->getPreguntaIdActiva($uid);
 
-        if (
-            !isset($_SESSION['pregunta_activa_id'])
-            || (int) $_SESSION['pregunta_activa_id'] !== $preguntaId
-        ) {
+        if ($preguntaId === null) {
             $this->render->renderiza('juegoView', [
                 'error_respuesta' => 'La pregunta ya no está activa.',
             ]);
@@ -285,7 +347,7 @@ class JuegoController
             return;
         }
 
-        if ($this->juegoModel->procesarRespuestaConTrampita($preguntaId, $uid) === null) {
+        if ($this->juegoModel->procesarRespuestaConTrampita($uid) === null) {
             $this->trampitasModel->devolver($uid);   // ver nota abajo
             $this->render->renderiza('juegoView', [
                 'error_respuesta' => 'La pregunta expiró. No se descontó la trampita.',
@@ -301,5 +363,12 @@ class JuegoController
             'puntaje_actual' => $_SESSION['puntaje_actual'],
             'uso_trampita' => true,
         ]);
+    }
+
+    private function evitarCache()
+    {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
     }
 }
