@@ -5,15 +5,15 @@
         <h3>Crea tu cuenta</h3>
 
         {{#error}}
-            <div class="w3-panel w3-pale-red w3-border">
-                <p>{{error}}</p>
-            </div>
+        <div class="w3-panel w3-pale-red w3-border">
+            <p>{{error}}</p>
+        </div>
         {{/error}}
 
         {{#exito}}
-            <div class="w3-panel w3-pale-green w3-border">
-                <p>Te mandamos un correo de activación!</p>
-            </div>
+        <div class="w3-panel w3-pale-green w3-border">
+            <p>Te mandamos un correo de activación!</p>
+        </div>
         {{/exito}}
     </div>
 
@@ -40,7 +40,10 @@
                 <label>Ciudad y país:</label>
                 <input type="hidden" id="lat" name="lat" value="-34.6686986">
                 <input type="hidden" id="lng" name="lng" value="-58.5614947">
+                <input type="hidden" id="pais" name="pais" value="">
+                <input type="hidden" id="ciudad" name="ciudad" value="">
                 <div id="mapa"></div>
+                <p id="ubicacionTexto" class="ubicacion-texto" style="margin-top:8px;font-size:14px;color:#444;"></p>
             </div>
             <div>
                 <label for="mail">Correo electrónico:</label>
@@ -60,52 +63,76 @@
             </div>
         </div>
         <div class="submitYBotonLogin">
-            <button type="submit" class="w3-button btn-cancha w3-round w3-margin-top w3-padding-16">Crear cuenta</button>
+            <button type="submit" class="w3-button btn-cancha w3-round w3-margin-top w3-padding-16">Crear
+                cuenta</button>
             <a class="link" href="/login/show">¿Ya tenés una cuenta? Inicia Sesión</a>
         </div>
     </form>
 </div>
 <script>
-        function loadMap() {
+    function loadMap() {
 
-            var mapOptions = {
-                center:new google.maps.LatLng(-34.6686986,-58.5614947),
-                zoom:12,
-                mapTypeControl:false,
-                mapTypeId:google.maps.MapTypeId.ROADMAP
-            };
+        var mapOptions = {
+            center: new google.maps.LatLng(-34.6686986, -58.5614947),
+            zoom: 12,
+            mapTypeControl: false,
+            mapTypeId: google.maps.MapTypeId.ROADMAP
+        };
 
-            var map = new google.maps.Map(document.getElementById("mapa"),mapOptions);
+        var map = new google.maps.Map(document.getElementById("mapa"), mapOptions);
 
-            var marker = new google.maps.Marker({
-                position: new google.maps.LatLng(-34.6686986,-58.5614947),
-                map: map,
-                animation:google.maps.Animation.BOUNCE,
-                draggable:true,
-            });
+        var marker = new google.maps.Marker({
+            position: new google.maps.LatLng(-34.6686986, -58.5614947),
+            map: map,
+            animation: google.maps.Animation.BOUNCE,
+            draggable: true,
+        });
 
-            google.maps.event.addListener(map, "click", function (event) {
-                marker.setPosition(event.latLng);
-                actualizarCoordenadas(event.latLng);
-            });
+        google.maps.event.addListener(map, "click", function (event) {
+            marker.setPosition(event.latLng);
+            actualizarCoordenadas(event.latLng);
+        });
 
-            google.maps.event.addListener(marker, "dragend", function (event) {
-                actualizarCoordenadas(event.latLng);
-            });
+        google.maps.event.addListener(marker, "dragend", function (event) {
+            actualizarCoordenadas(event.latLng);
+        });
 
-            google.maps.event.addListener(marker, "click", function (event) {
-                var latitude = event.latLng.lat();
-                var longitude = event.latLng.lng();
-                alert( latitude + ', ' + longitude );
-                actualizarCoordenadas(event.latLng);
-            });
-        }
+        google.maps.event.addListener(marker, "click", function (event) {
+            var latitude = event.latLng.lat();
+            var longitude = event.latLng.lng();
+            alert(latitude + ', ' + longitude);
+            actualizarCoordenadas(event.latLng);
+        });
 
-        function actualizarCoordenadas(latLng) {
-            document.getElementById("lat").value = latLng.lat();
-            document.getElementById("lng").value = latLng.lng();
-        }
+        // Geocodificar la ubicación inicial para obtener pais/ciudad
+        actualizarCoordenadas(marker.getPosition());
+    }
 
-        runMapInit(loadMap);
+    const geocoder = new google.maps.Geocoder();
 
-    </script>
+    function actualizarCoordenadas(latLng) {
+        document.getElementById("lat").value = latLng.lat();
+        document.getElementById("lng").value = latLng.lng();
+
+        geocoder.geocode({ location: latLng }, function (results, status) {
+            if (status === "OK" && results && results[0]) {
+                let pais = "";
+                let ciudad = "";
+                for (const comp of results[0].address_components) {
+                    if (comp.types.indexOf("country") !== -1) { pais = comp.long_name; }
+                    if (comp.types.indexOf("locality") !== -1 || comp.types.indexOf("postal_town") !== -1) { ciudad = comp.long_name; }
+                    if (ciudad === "" && comp.types.indexOf("administrative_area_level_2") !== -1) { ciudad = comp.long_name; }
+                }
+                document.getElementById("pais").value = pais;
+                document.getElementById("ciudad").value = ciudad;
+                const texto = ciudad ? (ciudad + ", " + pais) : pais;
+                document.getElementById("ubicacionTexto").textContent = texto ? ("Ubicación: " + texto) : "";
+            } else {
+                document.getElementById("ubicacionTexto").textContent = "";
+            }
+        });
+    }
+
+    runMapInit(loadMap);
+
+</script>

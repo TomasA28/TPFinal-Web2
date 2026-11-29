@@ -122,7 +122,7 @@ class ReportesModel
         ) !== null;
     }
 
-    public function listar($filtro = 'pendientes')
+    public function listar($filtro = 'pendientes', $pagina = 1, $porPagina = 10)
     {
         $sql = "SELECT rp.*, p.descripcion AS pregunta_descripcion, p.activa AS pregunta_activa,
                        u.usuario AS reportante_nombre, r.usuario AS revisor_nombre
@@ -137,9 +137,27 @@ class ReportesModel
             $sql .= " WHERE rp.estado <> 'pendiente'";
         }
 
-        $sql .= " ORDER BY (rp.estado = 'pendiente') DESC, rp.creado_en DESC, rp.id DESC";
+        $sql .= " ORDER BY (rp.estado = 'pendiente') DESC, rp.creado_en DESC, rp.id DESC
+                 LIMIT " . (int) $porPagina . " OFFSET " . (int) (($pagina - 1) * $porPagina);
 
         return $this->database->queryAll($sql);
+    }
+
+    public function contar($filtro = 'pendientes')
+    {
+        if ($filtro === 'resueltos') {
+            $fila = $this->database->queryOne(
+                "SELECT COUNT(*) AS total FROM reportes_preguntas WHERE estado <> 'pendiente'"
+            );
+        } elseif ($filtro === 'todos') {
+            $fila = $this->database->queryOne(
+                "SELECT COUNT(*) AS total FROM reportes_preguntas"
+            );
+        } else {
+            return $this->contarPendientes();
+        }
+
+        return (int) ($fila['total'] ?? 0);
     }
 
     public function contarPendientes()

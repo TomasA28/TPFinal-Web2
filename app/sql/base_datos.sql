@@ -399,7 +399,12 @@ CREATE TABLE reportes_preguntas (
 
 ALTER TABLE usuarios
     ADD fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    ADD pais VARCHAR(80) NULL;
+    ADD pais VARCHAR(80) NULL,
+    ADD ciudad VARCHAR(80) NULL;
+
+-- Semilla: ubicacion del admin (evita "Sin dato" en el reporte)
+UPDATE usuarios SET pais = 'Argentina', ciudad = 'Buenos Aires'
+    WHERE usuario = 'admin';
 
 ALTER TABLE preguntas
     ADD fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;

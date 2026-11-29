@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Titan+One&display=swap");
 
-/* Panel de administración de preguntas: sugerencias, reportes y banco de preguntas. */
+/*Panel de administración de preguntas: sugerencias, reportes y banco de preguntas.*/
 
 body:has(.admin-page) {
     background:
@@ -16,7 +16,7 @@ body:has(.admin-page) {
     margin: clamp(1.5rem, 4vh, 3rem) auto;
 }
 
-/* ── Encabezado ── */
+/*Encabezado*/
 .admin-header {
     display: flex;
     align-items: flex-end;
@@ -64,7 +64,7 @@ body:has(.admin-page) {
     transform: translateY(-1px);
 }
 
-/* ── Pestañas ── */
+/*Pestañas*/
 .admin-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -121,7 +121,7 @@ body:has(.admin-page) {
     color: #F0C36A;
 }
 
-/* ── Alertas ── */
+/*Alertas*/
 .admin-alerta {
     margin-bottom: 1rem;
     padding: 0.75rem 1rem;
@@ -141,7 +141,7 @@ body:has(.admin-page) {
     color: #F3B0B0;
 }
 
-/* ── Secciones ── */
+/*Secciones*/
 .admin-seccion-header {
     margin-bottom: 1rem;
 }
@@ -167,7 +167,7 @@ body:has(.admin-page) {
     font-size: 0.88rem;
 }
 
-/* ── Filtros ── */
+/*Filtros*/
 .admin-filtros {
     display: flex;
     flex-wrap: wrap;
@@ -199,7 +199,7 @@ body:has(.admin-page) {
     color: #FFFFFF;
 }
 
-/* ── Tarjetas ── */
+/*Tarjetas*/
 .admin-lista {
     display: flex;
     flex-direction: column;
@@ -310,7 +310,7 @@ body:has(.admin-page) {
     overflow-wrap: anywhere;
 }
 
-/* ── Estados ── */
+/*Estados*/
 .admin-estado {
     display: inline-flex;
     align-items: center;
@@ -365,7 +365,7 @@ body:has(.admin-page) {
     color: var(--texto-secundario);
 }
 
-/* ── Acciones ── */
+/*Acciones*/
 .admin-acciones {
     display: flex;
     align-items: flex-start;
@@ -472,7 +472,7 @@ body:has(.admin-page) {
     box-shadow: 0 0 22px rgba(120, 80, 200, 0.3), 0 14px 30px rgba(0, 0, 0, 0.34);
 }
 
-/* ── Rechazo desplegable ── */
+/*Rechazo desplegable*/
 .admin-rechazo {
     display: block;
 }
@@ -529,7 +529,7 @@ body:has(.admin-page) {
     align-self: flex-start;
 }
 
-/* ── Tabla de preguntas ── */
+/*Tabla de preguntas*/
 .admin-tabla-wrap {
     overflow-x: auto;
     border: 1px solid var(--borde);
@@ -628,7 +628,75 @@ body:has(.admin-page) {
     color: #FFF1F1;
 }
 
-/* ── Vacío ── */
+/*Paginación*/
+.admin-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+}
+
+.admin-paginacion-info {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.admin-paginacion-lista {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.admin-pagina,
+.admin-pagina-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: rgba(18, 18, 49, 0.55);
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.admin-pagina {
+    min-width: 2.1rem;
+    padding: 0.32rem 0.6rem;
+    border-radius: 9px;
+}
+
+.admin-pagina-btn {
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.admin-pagina:hover,
+.admin-pagina:focus-visible,
+.admin-pagina-btn:hover,
+.admin-pagina-btn:focus-visible {
+    border-color: var(--cian);
+    color: var(--texto);
+    text-shadow: none;
+}
+
+.admin-pagina-activa,
+.admin-pagina-activa:hover,
+.admin-pagina-activa:focus-visible {
+    border-color: rgba(33, 192, 194, 0.7);
+    background: rgba(33, 192, 194, 0.14);
+    color: #FFFFFF;
+}
+
+/*Vacío*/
 .admin-vacio {
     margin: 0;
     padding: 1.3rem 1rem;
@@ -639,7 +707,7 @@ body:has(.admin-page) {
     font-size: 0.9rem;
 }
 
-/* ── Modal de confirmación ── */
+/*Modal de confirmación*/
 body.admin-modal-abierto {
     overflow: hidden;
 }

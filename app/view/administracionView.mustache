@@ -13,12 +13,14 @@
         <a href="/administracion/show?seccion=sugerencias"
             class="admin-tab {{#es_seccion_sugerencias}}activa{{/es_seccion_sugerencias}}">
             Sugerencias
-            {{#pendientes_sugerencias}}<span class="admin-badge">{{pendientes_sugerencias}}</span>{{/pendientes_sugerencias}}
+            {{#pendientes_sugerencias}}<span
+                class="admin-badge">{{pendientes_sugerencias}}</span>{{/pendientes_sugerencias}}
         </a>
         <a href="/administracion/show?seccion=reportes"
             class="admin-tab {{#es_seccion_reportes}}activa{{/es_seccion_reportes}}">
             Reportes
-            {{#pendientes_reportes}}<span class="admin-badge admin-badge-alerta">{{pendientes_reportes}}</span>{{/pendientes_reportes}}
+            {{#pendientes_reportes}}<span
+                class="admin-badge admin-badge-alerta">{{pendientes_reportes}}</span>{{/pendientes_reportes}}
         </a>
         <a href="/administracion/show?seccion=preguntas"
             class="admin-tab {{#es_seccion_preguntas}}activa{{/es_seccion_preguntas}}">
@@ -63,16 +65,20 @@
 
                 <ul class="admin-opciones">
                     <li class="{{#es_correcta_a}}correcta{{/es_correcta_a}}">
-                        <b>A.</b> {{opcion_a}}{{#es_correcta_a}} <span class="admin-tag-correcta">Correcta</span>{{/es_correcta_a}}
+                        <b>A.</b> {{opcion_a}}{{#es_correcta_a}} <span
+                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_a}}
                     </li>
                     <li class="{{#es_correcta_b}}correcta{{/es_correcta_b}}">
-                        <b>B.</b> {{opcion_b}}{{#es_correcta_b}} <span class="admin-tag-correcta">Correcta</span>{{/es_correcta_b}}
+                        <b>B.</b> {{opcion_b}}{{#es_correcta_b}} <span
+                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_b}}
                     </li>
                     <li class="{{#es_correcta_c}}correcta{{/es_correcta_c}}">
-                        <b>C.</b> {{opcion_c}}{{#es_correcta_c}} <span class="admin-tag-correcta">Correcta</span>{{/es_correcta_c}}
+                        <b>C.</b> {{opcion_c}}{{#es_correcta_c}} <span
+                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_c}}
                     </li>
                     <li class="{{#es_correcta_d}}correcta{{/es_correcta_d}}">
-                        <b>D.</b> {{opcion_d}}{{#es_correcta_d}} <span class="admin-tag-correcta">Correcta</span>{{/es_correcta_d}}
+                        <b>D.</b> {{opcion_d}}{{#es_correcta_d}} <span
+                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_d}}
                     </li>
                 </ul>
 
@@ -111,6 +117,19 @@
             </article>
             {{/sugerencias}}
         </div>
+
+        {{#hay_paginacion}}
+        <nav class="admin-paginacion" aria-label="Paginación de sugerencias">
+            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+            <div class="admin-paginacion-lista">
+                {{#paginas}}
+                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                {{/paginas}}
+            </div>
+            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+        </nav>
+        {{/hay_paginacion}}
         {{/hay_sugerencias}}
         {{^hay_sugerencias}}
         <p class="admin-vacio">No hay sugerencias en este estado.</p>
@@ -123,7 +142,8 @@
         <div class="admin-seccion-header">
             <div>
                 <h2 id="titulo-reportes">Reportes de preguntas</h2>
-                <p>Los jugadores reportan preguntas al terminar una partida. Resolvé cada reporte editando, desactivando o eliminando la pregunta, o cerralo sin cambios.</p>
+                <p>Los jugadores reportan preguntas al terminar una partida. Resolvé cada reporte editando, desactivando
+                    o eliminando la pregunta, o cerralo sin cambios.</p>
             </div>
         </div>
 
@@ -142,7 +162,8 @@
             <article class="admin-card">
                 <header>
                     <span class="admin-estado admin-estado-{{estado}}">{{estado_texto}}</span>
-                    <span class="admin-card-meta">Reportada por <strong>{{reportante_nombre}}</strong> · {{fecha}}</span>
+                    <span class="admin-card-meta">Reportada por <strong>{{reportante_nombre}}</strong> ·
+                        {{fecha}}</span>
                 </header>
 
                 {{#tiene_pregunta}}
@@ -190,6 +211,19 @@
             </article>
             {{/reportes}}
         </div>
+
+        {{#hay_paginacion}}
+        <nav class="admin-paginacion" aria-label="Paginación de reportes">
+            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+            <div class="admin-paginacion-lista">
+                {{#paginas}}
+                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                {{/paginas}}
+            </div>
+            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+        </nav>
+        {{/hay_paginacion}}
         {{/hay_reportes}}
         {{^hay_reportes}}
         <p class="admin-vacio">No hay reportes en este estado.</p>
@@ -204,7 +238,8 @@
                 <h2 id="titulo-preguntas">Gestionar preguntas</h2>
                 <p>{{total_preguntas}} preguntas en total · {{total_preguntas_activas}} activas en el juego.</p>
             </div>
-            <a href="/administracion/preguntaForm?modo=crear" class="admin-btn admin-btn-primario">+ Agregar pregunta</a>
+            <a href="/administracion/preguntaForm?modo=crear" class="admin-btn admin-btn-primario">+ Agregar
+                pregunta</a>
         </div>
 
         {{#hay_preguntas}}
@@ -229,7 +264,8 @@
                         <td class="admin-celda-pregunta" title="{{descripcion}}">{{descripcion_corta}}</td>
                         <td>{{categoria}}</td>
                         <td>
-                            <span class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
+                            <span
+                                class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
                                 {{estado_texto}}
                             </span>
                         </td>
@@ -238,11 +274,13 @@
                         <td>{{fecha}}</td>
                         <td>
                             <div class="admin-acciones-tabla">
-                                <a href="/administracion/preguntaForm?modo=editar&id={{id}}" class="admin-btn-mini">Editar</a>
+                                <a href="/administracion/preguntaForm?modo=editar&id={{id}}"
+                                    class="admin-btn-mini">Editar</a>
 
                                 <form method="post" action="/administracion/cambiarEstadoPregunta">
                                     <input type="hidden" name="id" value="{{id}}">
-                                    <input type="hidden" name="activa" value="{{#es_activa}}0{{/es_activa}}{{^es_activa}}1{{/es_activa}}">
+                                    <input type="hidden" name="activa"
+                                        value="{{#es_activa}}0{{/es_activa}}{{^es_activa}}1{{/es_activa}}">
                                     <button type="submit" class="admin-btn-mini">
                                         {{#es_activa}}Desactivar{{/es_activa}}{{^es_activa}}Activar{{/es_activa}}
                                     </button>
@@ -251,7 +289,8 @@
                                 <form method="post" action="/administracion/eliminarPregunta"
                                     data-confirm="¿Eliminar definitivamente la pregunta #{{id}}? Esta acción no se puede deshacer.">
                                     <input type="hidden" name="id" value="{{id}}">
-                                    <button type="submit" class="admin-btn-mini admin-btn-mini-peligro">Eliminar</button>
+                                    <button type="submit"
+                                        class="admin-btn-mini admin-btn-mini-peligro">Eliminar</button>
                                 </form>
                             </div>
                         </td>
@@ -260,6 +299,19 @@
                 </tbody>
             </table>
         </div>
+
+        {{#hay_paginacion}}
+        <nav class="admin-paginacion" aria-label="Paginación de preguntas">
+            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+            <div class="admin-paginacion-lista">
+                {{#paginas}}
+                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                {{/paginas}}
+            </div>
+            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+        </nav>
+        {{/hay_paginacion}}
         {{/hay_preguntas}}
         {{^hay_preguntas}}
         <p class="admin-vacio">Todavía no hay preguntas en el banco.</p>
@@ -268,8 +320,7 @@
     {{/es_seccion_preguntas}}
 </main>
 
-<div id="admin-confirm" class="admin-modal" hidden
-    role="dialog" aria-modal="true"
+<div id="admin-confirm" class="admin-modal" hidden role="dialog" aria-modal="true"
     aria-labelledby="admin-confirm-titulo" aria-describedby="admin-confirm-mensaje">
     <div class="admin-modal-panel">
         <h2 id="admin-confirm-titulo">Confirmar acción</h2>
