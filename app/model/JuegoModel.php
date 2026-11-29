@@ -151,15 +151,15 @@ class JuegoModel
     public function getPreguntasPorIds($ids)
     {
         $ids = array_values(array_unique(array_map('intval', (array) $ids)));
-        $ids = array_filter($ids, function ($id) {
+        $ids = array_values(array_filter($ids, function ($id) {
             return $id > 0;
-        });
+        }));
 
-        if (count($ids) === 0) {
+        if ($ids === []) {
             return [];
         }
 
-        $marcas = implode(',', array_fill(0, count($ids), '?'));
+        $marcas = implode(',', array_fill(0, \count($ids), '?'));
         $filas = $this->database->queryAll(
             "SELECT id, descripcion, categoria
              FROM preguntas

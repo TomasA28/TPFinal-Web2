@@ -1,5 +1,4 @@
 <?php
-
 namespace app\model;
 
 class SugerenciasModel
@@ -51,7 +50,7 @@ class SugerenciasModel
         return ["ok" => true];
     }
 
-    public function listar($estado = 'pendiente')
+    public function listar($estado = 'pendiente', $pagina = 1, $porPagina = 10)
     {
         $sql = "SELECT ps.*, u.usuario AS usuario_nombre, r.usuario AS revisor_nombre
                 FROM preguntas_sugeridas ps
@@ -64,7 +63,8 @@ class SugerenciasModel
             $parametros[] = $estado;
         }
 
-        $sql .= " ORDER BY ps.creado_en DESC, ps.id DESC";
+        $sql .= " ORDER BY ps.creado_en DESC, ps.id DESC
+                 LIMIT " . (int) $porPagina . " OFFSET " . (int) (($pagina - 1) * $porPagina);
 
         return $this->database->queryAll($sql, $parametros);
     }

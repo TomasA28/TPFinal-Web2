@@ -16,12 +16,9 @@ class LobbyModel
         return $this->database->queryOne(
             "SELECT u.id, u.usuario AS nombre,
                     (
-                        SELECT pj.puntaje
+                        SELECT COALESCE(SUM(pj.puntaje), 0)
                         FROM partida_jugador pj
-                        JOIN partida p ON p.id = pj.partida_id
                         WHERE pj.usuario_id = u.id
-                        ORDER BY p.fecha DESC, p.id DESC
-                        LIMIT 1
                     ) AS puntaje,
                     (
                         SELECT COALESCE(SUM(pj2.puntaje), 0)
@@ -39,7 +36,7 @@ class LobbyModel
     {
         $idUsuario = (int) $idUsuario;
 
-        return $this->database->queryAll(
+        $filas = $this->database->queryAll(
             "SELECT p.id, pj.puntaje, p.fecha
              FROM partida_jugador pj
              JOIN partida p ON p.id = pj.partida_id
@@ -47,5 +44,13 @@ class LobbyModel
              ORDER BY p.fecha DESC",
             [$idUsuario]
         );
+
+        foreach ($filas as &$fila) {
+            $fila["fechaCorta"] = date("d/m/Y", strtotime($fila["fecha"]));
+            $fila["hora"] = date("H:i", strtotime($fila["fecha"]));
+        }
+        unset($fila);
+
+        return $filas;
     }
 }
