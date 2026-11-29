@@ -39,6 +39,8 @@ class RegistroController
         $sexo = Request::post('sexo');
         $lat = Request::post('lat');
         $lng = Request::post('lng');
+        $pais = Request::post('pais');
+        $ciudad = Request::post('ciudad');
         $mail = Request::post('mail');
         $password  = Request::post('password');
         $passwordCheck = Request::post('confirmar');
@@ -46,7 +48,7 @@ class RegistroController
         $fotoDePerfil = $_FILES['fotoDePerfil'] ?? null;
         
         $resultado = $this->model->registrar($nombre, $apellido, $fechaNac, $sexo, $lat, $lng, 
-        $mail, $password, $passwordCheck, $usuario, $fotoDePerfil);
+        $mail, $password, $passwordCheck, $usuario, $fotoDePerfil, $pais, $ciudad);
         
         if($resultado['ok']) {
             $token = $resultado['token'];

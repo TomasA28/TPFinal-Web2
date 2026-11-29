@@ -39,7 +39,7 @@ class LobbyModel
     {
         $idUsuario = (int) $idUsuario;
 
-        return $this->database->queryAll(
+        $filas = $this->database->queryAll(
             "SELECT p.id, pj.puntaje, p.fecha
              FROM partida_jugador pj
              JOIN partida p ON p.id = pj.partida_id
@@ -47,5 +47,13 @@ class LobbyModel
              ORDER BY p.fecha DESC",
             [$idUsuario]
         );
+
+        foreach ($filas as &$fila) {
+            $fila["fechaCorta"] = date("d/m/Y", strtotime($fila["fecha"]));
+            $fila["hora"] = date("H:i", strtotime($fila["fecha"]));
+        }
+        unset($fila);
+
+        return $filas;
     }
 }

@@ -98,13 +98,14 @@ class PreguntasModel
         return ["ok" => true];
     }
 
-    public function listarTodas()
+    public function listarTodas($pagina = 1, $porPagina = 10)
     {
         return $this->database->queryAll(
             "SELECT p.*, u.usuario AS creador
              FROM preguntas p
              LEFT JOIN usuarios u ON u.id = p.creado_por
-             ORDER BY p.id DESC"
+             ORDER BY p.id DESC
+             LIMIT " . (int) $porPagina . " OFFSET " . (int) (($pagina - 1) * $porPagina)
         );
     }
 

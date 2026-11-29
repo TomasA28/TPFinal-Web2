@@ -14,38 +14,51 @@
 
                 <article class="perfil-card perfil-identidad">
                     <div class="perfil-avatar">
-                        <img src="/public/subidas/{{usuario.fotoDePerfil}}" alt="Foto de perfil de {{usuario.usuario}}" class="foto">
+                        <img src="/public/subidas/{{usuario.fotoDePerfil}}" alt="Foto de perfil de {{usuario.usuario}}"
+                            class="foto">
                     </div>
 
                     <div class="SeccionInfo">
                         <div class="userNameCard">
                             <h1 id="userName">{{usuario.usuario}}</h1>
-                            <p class="perfil-eyebrow">{{usuario.rol}}</p>
+                            <p class="perfil-eyebrow perfil-rol perfil-rol--{{usuario.rol}}">{{usuario.rol}}</p>
                         </div>
 
                         <dl class="info">
                             <div class="info-item">
-                                <dt>Nombre</dt>
+                                <dt>Nombre:</dt>
                                 <dd>{{usuario.nombre}} {{usuario.apellido}}</dd>
                             </div>
+                            {{#duenioDePerfil}}
                             <div class="info-item">
-                                <dt>Correo</dt>
+                                <dt>Correo:</dt>
                                 <dd>{{usuario.mail}}</dd>
                             </div>
                             <div class="info-item">
-                                <dt>Cumpleaños</dt>
+                                <dt>Cumpleaños:</dt>
                                 <dd>{{usuario.fechaNacimiento}}</dd>
                             </div>
                             <div class="info-item">
-                                <dt>Sexo</dt>
+                                <dt>Sexo:</dt>
                                 <dd>{{usuario.sexo}}</dd>
                             </div>
+                            {{/duenioDePerfil}}
+                            <div class="info-item">
+                                <dt>Ubicación:</dt>
+                                <dd>{{usuario.ciudad}}{{#usuario.ciudad}}, {{/usuario.ciudad}}{{usuario.pais}}</dd>
+                            </div>
+                            {{#duenioDePerfil}}
+                            <div class="info-item">
+                                <dt>Trampitas:</dt>
+                                <dd>{{trampitas}}</dd>
+                            </div>
+                            {{/duenioDePerfil}}
                         </dl>
                     </div>
 
                     {{#duenioDePerfil}}
                     <div class="perfil-actions">
-                        <button type="button" class="perfil-edit">Editar perfil</button>
+                        <!-- <button type="button" class="perfil-edit">Editar perfil</button> -->
                         <a href="/perfil/logout" class="perfil-logout">Cerrar sesión</a>
                     </div>
                     {{/duenioDePerfil}}
@@ -72,36 +85,106 @@
                         {{/duenioDePerfil}}
 
                         <div class="qrBox">
-                            <img src="/perfil/qr?id={{usuario.id}}" alt="Código QR del perfil de {{usuario.usuario}}" class="qrFoto">
+                            <img src="/perfil/qr?id={{usuario.id}}" alt="Código QR del perfil de {{usuario.usuario}}"
+                                class="qrFoto">
                         </div>
-                        
+
                         <p class="qr-hint">Escanealo para abrir este perfil</p>
                     </section>
 
                 </div>
             </section>
 
-            <section class="perfil-card perfil-mapa-card" aria-labelledby="mapa-title">
+            {{#duenioDePerfil}}
+            <section class="perfil-card perfil-stats-card" aria-labelledby="stats-title">
                 <div class="perfil-section-head">
                     <div>
-                        {{#duenioDePerfil}}
-                        <p class="perfil-eyebrow">Dónde jugás</p>
-                        <h2 id="mapa-title">Tu ubicación</h2>
-                        {{/duenioDePerfil}}
-                        {{^duenioDePerfil}}
-                        <p class="perfil-eyebrow">Dónde juega el usuario</p>
-                        <h2 id="mapa-title">Su ubicación</h2>
-                        {{/duenioDePerfil}}
+                        <h2 id="stats-title">Estadísticas personales</h2>
                     </div>
-                    {{#duenioDePerfil}}
-                    <p class="perfil-section-note">Así te ubican otros jugadores</p>
-                    {{/duenioDePerfil}}
                 </div>
 
-                <div class="mapa-frame">
-                    <div id="mapa" data-lat="{{usuario.lat}}" data-lng="{{usuario.lng}}"></div>
-                </div>
+                <dl class="info">
+                    <div class="info-item" id="items2">
+                        <dt>Respuestas</dt>
+                        <dd>{{estadisticas.respuestas}}</dd>
+                    </div>
+                    <div class="info-item" id="items2">
+                        <dt>Tasa de acierto</dt>
+                        <dd>{{estadisticas.tasaAcierto}}%</dd>
+                    </div>
+                    <div class="info-item" id="items2">
+                        <dt>Partidas</dt>
+                        <dd>{{estadisticas.partidas}}</dd>
+                    </div>
+                </dl>
+
+                <p class="perfil-section-note perfil-stats-subtitulo">Partida vs Bot</p>
+
+                <dl class="info">
+                    <div class="info-item" id="items2">
+                        <dt>Victorias</dt>
+                        <dd>{{estadisticas.victorias}}</dd>
+                    </div>
+                    <div class="info-item" id="items2">
+                        <dt>Empates</dt>
+                        <dd>{{estadisticas.empates}}</dd>
+                    </div>
+                    <div class="info-item" id="items2">
+                        <dt>Derrotas</dt>
+                        <dd>{{estadisticas.derrotas}}</dd>
+                    </div>
+                </dl>
             </section>
+            {{/duenioDePerfil}}
+
+            <div class="perfil-row">
+                <section class="perfil-card perfil-historial-card" aria-labelledby="historial-title">
+                    <div class="perfil-section-head">
+                        <div>
+                            <h2 id="historial-title">Historial de partidas</h2>
+                        </div>
+                    </div>
+
+                    {{#hayPartidas}}
+                    <ul class="perfil-historial">
+                        {{#partidas}}
+                        <li class="perfil-partida">
+                            <span class="perfil-partida-puntaje">Puntaje <strong>{{puntaje}}</strong></span>
+                            <time class="perfil-partida-fecha">
+                                <span class="perfil-partida-dia">{{fechaCorta}}</span>
+                                <span class="perfil-partida-hora">{{hora}}</span>
+                            </time>
+                        </li>
+                        {{/partidas}}
+                    </ul>
+                    {{/hayPartidas}}
+                    {{^hayPartidas}}
+                    <p class="perfil-section-note">Todavía no jugó ninguna partida.</p>
+                    {{/hayPartidas}}
+                </section>
+
+                <section class="perfil-card perfil-mapa-card" aria-labelledby="mapa-title">
+                    <div class="perfil-section-head">
+                        <div>
+                            {{#duenioDePerfil}}
+                            <p class="perfil-eyebrow">Dónde jugás</p>
+                            <h2 id="mapa-title">Tu ubicación</h2>
+                            {{/duenioDePerfil}}
+                            {{^duenioDePerfil}}
+                            <p class="perfil-eyebrow">Dónde juega el usuario</p>
+                            <h2 id="mapa-title">Su ubicación</h2>
+                            {{/duenioDePerfil}}
+                        </div>
+                        {{#duenioDePerfil}}
+                        <p class="perfil-section-note">Así te ubican otros jugadores</p>
+                        {{/duenioDePerfil}}
+                    </div>
+
+                    <div class="mapa-frame">
+                        <div id="mapa" data-lat="{{usuario.lat}}" data-lng="{{usuario.lng}}"></div>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>

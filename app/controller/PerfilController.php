@@ -50,13 +50,46 @@ class PerfilController
 
         $usuario["sexo"] = $sexos[$usuario["sexo"]] ?? 3;
 
+        // Formato de fecha de nacimiento: día-mes-año
+        if (!empty($usuario["fechaNacimiento"])) {
+            $usuario["fechaNacimiento"] = date("d-m-Y", strtotime($usuario["fechaNacimiento"]));
+        }
+
         $puntajeTotal = $this->model->getPuntajeTotal($idUsuario);
 
         $logueado = isset($_SESSION['usuario_id']);
+        $esDuenio = $logueado && ((int) $idUsuario === (int) $_SESSION['usuario_id']);
+
+        // Historial de partidas del usuario (visible para cualquiera).
+        $historial = $this->model->getHistorialPartidas($idUsuario);
+
+        // Datos sensibles: solo se exponen al dueño del perfil.
+        if (!$esDuenio) {
+            unset(
+                $usuario["mail"],
+                $usuario["fechaNacimiento"],
+                $usuario["sexo"]
+            );
+        }
+
+        $data = [];
         $data["logueado"] = $logueado;
-        $data["duenioDePerfil"] = $logueado && ((int) $idUsuario === (int) $_SESSION['usuario_id']);
+        $data["duenioDePerfil"] = $esDuenio;
+        $data["esDuenio"] = $esDuenio;
+        $data["esPrivado"] = $esDuenio;
+        $data["vistaPrivada"] = $esDuenio;
+        $data["perfilPrivado"] = $esDuenio;
         $data["puntajeTotal"] = $puntajeTotal["puntajeTotal"] ?? 0;
         $data["usuario"] = $usuario;
+        $data["partidas"] = $historial;
+        $data["historial"] = $historial;
+        $data["historialPartidas"] = $historial;
+        $data["hayPartidas"] = !empty($historial);
+
+        if ($esDuenio) {
+            $data["trampitas"] = $this->model->getTrampitas($idUsuario);
+            $data["estadisticas"] = $this->model->getEstadisticas($idUsuario);
+        }
 
         $this->render->renderiza("perfilView", $data);
     }

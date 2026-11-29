@@ -9,6 +9,8 @@ class AdministracionController
 {
     private const SECCIONES = ['sugerencias', 'reportes', 'preguntas'];
     private const CATEGORIAS = ['Historia', 'Cultura', 'Deporte', 'Arte', 'Ciencia'];
+    private const ITEMS_POR_PAGINA = 10;
+    private const MAX_PAGINAS_LISTADAS = 15;
 
     private $sugerencias;
     private $preguntas;
@@ -370,15 +372,32 @@ class AdministracionController
             $filtro = 'pendiente';
         }
 
-        $lista = $this->sugerencias->listar($filtro);
+        $conteosSugerencias = $this->sugerencias->contarPorEstado();
+        $totalSugerencias = $filtro === 'todas'
+            ? $conteosSugerencias['pendiente'] + $conteosSugerencias['aprobada'] + $conteosSugerencias['rechazada']
+            : $conteosSugerencias[$filtro];
+
+        $paginacion = $this->contextoPaginacion($totalSugerencias, $this->paginaActual(), '/administracion/show?seccion=sugerencias&estado=' . $filtro);
+        $pagina = $paginacion['pagina_actual'];
+
+        $lista = $this->sugerencias->listar($filtro, $pagina, self::ITEMS_POR_PAGINA);
+        $sugerencias = array_map([$this, 'prepararSugerencia'], $lista);
 
         return [
             'filtro_pendiente'        => $filtro === 'pendiente',
             'filtro_aprobada'         => $filtro === 'aprobada',
             'filtro_rechazada'        => $filtro === 'rechazada',
             'filtro_todas'            => $filtro === 'todas',
-            'sugerencias'             => array_map([$this, 'prepararSugerencia'], $lista),
-            'hay_sugerencias'         => count($lista) > 0,
+            'sugerencias'             => $sugerencias,
+            'hay_sugerencias'         => count($sugerencias) > 0,
+            'pagina_actual'           => $paginacion['pagina_actual'],
+            'total_paginas'           => $paginacion['total_paginas'],
+            'hay_paginacion'          => $paginacion['hay_paginacion'],
+            'hay_anterior'            => $paginacion['hay_anterior'],
+            'hay_siguiente'           => $paginacion['hay_siguiente'],
+            'url_anterior'            => $paginacion['url_anterior'],
+            'url_siguiente'           => $paginacion['url_siguiente'],
+            'paginas'                 => $paginacion['paginas'],
         ];
     }
 
@@ -389,24 +408,95 @@ class AdministracionController
             $filtro = 'pendientes';
         }
 
-        $lista = $this->reportes->listar($filtro);
+        $paginacion = $this->contextoPaginacion($this->reportes->contar($filtro), $this->paginaActual(), '/administracion/show?seccion=reportes&estado=' . $filtro);
+        $pagina = $paginacion['pagina_actual'];
+
+        $lista = $this->reportes->listar($filtro, $pagina, self::ITEMS_POR_PAGINA);
+        $reportes = array_map([$this, 'prepararReporte'], $lista);
 
         return [
             'filtro_pendientes'  => $filtro === 'pendientes',
             'filtro_resueltos'   => $filtro === 'resueltos',
             'filtro_todos'       => $filtro === 'todos',
-            'reportes'           => array_map([$this, 'prepararReporte'], $lista),
-            'hay_reportes'       => count($lista) > 0,
+            'reportes'           => $reportes,
+            'hay_reportes'       => count($reportes) > 0,
+            'pagina_actual'      => $paginacion['pagina_actual'],
+            'total_paginas'      => $paginacion['total_paginas'],
+            'hay_paginacion'     => $paginacion['hay_paginacion'],
+            'hay_anterior'       => $paginacion['hay_anterior'],
+            'hay_siguiente'      => $paginacion['hay_siguiente'],
+            'url_anterior'       => $paginacion['url_anterior'],
+            'url_siguiente'      => $paginacion['url_siguiente'],
+            'paginas'            => $paginacion['paginas'],
         ];
     }
 
     private function datosPreguntas()
     {
-        $lista = $this->preguntas->listarTodas();
+        $paginacion = $this->contextoPaginacion($this->preguntas->contarTodas(), $this->paginaActual(), '/administracion/show?seccion=preguntas');
+        $pagina = $paginacion['pagina_actual'];
+
+        $lista = $this->preguntas->listarTodas($pagina, self::ITEMS_POR_PAGINA);
+        $preguntas = array_map([$this, 'prepararPregunta'], $lista);
 
         return [
-            'preguntas'     => array_map([$this, 'prepararPregunta'], $lista),
-            'hay_preguntas' => count($lista) > 0,
+            'preguntas'     => $preguntas,
+            'hay_preguntas' => count($preguntas) > 0,
+            'pagina_actual' => $paginacion['pagina_actual'],
+            'total_paginas' => $paginacion['total_paginas'],
+            'hay_paginacion' => $paginacion['hay_paginacion'],
+            'hay_anterior'  => $paginacion['hay_anterior'],
+            'hay_siguiente' => $paginacion['hay_siguiente'],
+            'url_anterior'  => $paginacion['url_anterior'],
+            'url_siguiente' => $paginacion['url_siguiente'],
+            'paginas'       => $paginacion['paginas'],
+        ];
+    }
+
+    private function paginaActual()
+    {
+        $pagina = (int) Request::get('pagina', 1);
+        return $pagina > 0 ? $pagina : 1;
+    }
+
+    private function urlPagina($urlBase, $pagina)
+    {
+        $separador = strpos($urlBase, '?') === false ? '?' : '&';
+        return $urlBase . $separador . 'pagina=' . (int) $pagina;
+    }
+
+    private function contextoPaginacion($totalElementos, $paginaActual, $urlBase)
+    {
+        $totalPaginas = max(1, (int) ceil((int) $totalElementos / self::ITEMS_POR_PAGINA));
+        $paginaActual = min(max(1, (int) $paginaActual), $totalPaginas);
+
+        $desde = max(1, $paginaActual - 2);
+        $hasta = min($totalPaginas, $paginaActual + 2);
+
+        // Con pocas páginas se listan todas; con muchas se usa una ventana alrededor de la actual.
+        if ($totalPaginas <= self::MAX_PAGINAS_LISTADAS) {
+            $desde = 1;
+            $hasta = $totalPaginas;
+        }
+
+        $paginas = [];
+        for ($pagina = $desde; $pagina <= $hasta; $pagina++) {
+            $paginas[] = [
+                'numero'  => $pagina,
+                'url'      => $this->urlPagina($urlBase, $pagina),
+                'activa'   => $pagina === $paginaActual,
+            ];
+        }
+
+        return [
+            'pagina_actual' => $paginaActual,
+            'total_paginas' => $totalPaginas,
+            'hay_paginacion' => $totalPaginas > 1,
+            'hay_anterior'  => $paginaActual > 1,
+            'hay_siguiente' => $paginaActual < $totalPaginas,
+            'url_anterior'  => $paginaActual > 1 ? $this->urlPagina($urlBase, $paginaActual - 1) : null,
+            'url_siguiente' => $paginaActual < $totalPaginas ? $this->urlPagina($urlBase, $paginaActual + 1) : null,
+            'paginas'       => $paginas,
         ];
     }
 

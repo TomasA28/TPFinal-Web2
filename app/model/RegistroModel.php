@@ -10,7 +10,8 @@ class RegistroModel
     }
 
     public function registrar($nombre, $apellido, $fechaNac, $sexo, $lat, $lng, 
-        $mail, $password, $passwordCheck, $usuario, $fotoDePerfil) {
+        $mail, $password, $passwordCheck, $usuario, $fotoDePerfil,
+        $pais = null, $ciudad = null) {
 
         //POST y Sanitización de datos
         $nombre    = trim(htmlspecialchars($nombre ?? "", ENT_QUOTES, 'UTF-8'));
@@ -23,7 +24,11 @@ class RegistroModel
         $password  = trim(htmlspecialchars($password ?? "", ENT_QUOTES, 'UTF-8'));
         $passwordCheck = trim(htmlspecialchars($passwordCheck ?? "", ENT_QUOTES, 'UTF-8'));
         $usuario   = trim(htmlspecialchars($usuario ?? "", ENT_QUOTES, 'UTF-8'));
-
+        $pais      = trim(htmlspecialchars($pais ?? "", ENT_QUOTES, 'UTF-8'));
+        $ciudad    = trim(htmlspecialchars($ciudad ?? "", ENT_QUOTES, 'UTF-8'));
+        if ($pais === "") { $pais = null; }
+        if ($ciudad === "") { $ciudad = null; }
+ 
         // Validaciones
         if ($nombre === "") {
             return ["ok" => false, "error" => "Falta ingresar nombre(s)"];
@@ -59,6 +64,11 @@ class RegistroModel
         } else {
             return ["ok" => false, "error" => "Las coordenadas seleccionadas no son válidas."];
         }
+
+        // Obtener pais/ciudad por reverse-geocoding (fuente de verdad del servidor)
+        $geo = \app\model\GeocodingService::resolver($lat, $lng);
+        if (!empty($geo['pais'])) { $pais = $geo['pais']; }
+        if (!empty($geo['ciudad'])) { $ciudad = $geo['ciudad']; }
 
         if ($mail === "") {
             return ["ok" => false, "error" => "Falta el correo electrónico."];
@@ -135,8 +145,8 @@ class RegistroModel
 
         $this->database->execute(
             "INSERT INTO usuarios (nombre, apellido, fechaNacimiento, sexo, lat, lng, mail, 
-            password, usuario, fotoDePerfil, token, activo) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            password, usuario, fotoDePerfil, token, activo, pais, ciudad) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 $nombre,
                 $apellido,
@@ -149,7 +159,9 @@ class RegistroModel
                 $usuario,
                 $nombreUnico,
                 $token,
-                0
+                0,
+                $pais,
+                $ciudad
             ]
         );
 

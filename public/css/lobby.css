@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Titan+One&display=swap");
 
-/* La pÃ¡gina del lobby no scrollea: el viewport se reparte entre navbar,
+/* La página del lobby no scrollea: el viewport se reparte entre navbar,
    contenido (flex: 1) y footer. Si la lista crece, scrollea internamente. */
 body:has(.lobby-page) {
     height: 100vh;
@@ -89,7 +89,7 @@ body:has(.lobby-page) {
     font-size: 0.95rem;
 }
 
-/* Caja dorada idÃ©ntica al box de puntaje del perfil */
+/* Caja dorada idéntica al box de puntaje del perfil */
 .lobby-status {
     display: flex;
     min-height: 100px;
@@ -331,6 +331,8 @@ body:has(.lobby-page) {
 }
 
 .lobby-partida-fecha {
+    display: inline-flex;
+    gap: 0.4rem;
     color: var(--texto-secundario);
     font-size: 0.78rem;
     text-align: right;
