@@ -97,8 +97,8 @@ class ReportesController
         $motivos = [];
         foreach (ReportesModel::motivos() as $valor => $texto) {
             $motivos[] = [
-                'valor'        => $valor,
-                'texto'        => $texto,
+                'valor' => $valor,
+                'texto' => $texto,
                 'seleccionado' => ($motivo ?? '') === $valor,
             ];
         }
@@ -106,17 +106,17 @@ class ReportesController
         $exitoCorrecto = $exito !== null;
 
         $this->render->renderiza('reporteView', [
-            'exito'           => $exito,
-            'error'           => $error,
-            'ya_reportada'   => $yaReportada,
+            'exito' => $exito,
+            'error' => $error,
+            'ya_reportada' => $yaReportada,
             'tiene_pregunta' => $tienePregunta,
             'pregunta_descripcion' => $pregunta['descripcion'] ?? '',
-            'pregunta_categoria'  => $pregunta['categoria'] ?? '',
-            'pregunta_id'            => $pregunta !== null ? (int) $pregunta['id'] : $preguntaId,
-            'partida_id'             => $partidaId,
-            'motivos'         => $motivos,
-            'detalle'         => $detalle ?? '',
-            'url_volver'      => $urlVolver,
+            'pregunta_categoria' => $pregunta['categoria'] ?? '',
+            'pregunta_id' => $pregunta !== null ? (int) $pregunta['id'] : $preguntaId,
+            'partida_id' => $partidaId,
+            'motivos' => $motivos,
+            'detalle' => $detalle ?? '',
+            'url_volver' => $urlVolver,
             'url_volver_es_lobby' => $urlVolver === '/lobby/show',
             'exito_correcto' => $exitoCorrecto,
         ]);
@@ -129,12 +129,12 @@ class ReportesController
      */
     private static function urlVolver($valor, $partidaId)
     {
-        if (is_string($valor) && self::esUrlInterna($valor)) {
-            return $valor;
-        }
-
         if ((int) $partidaId > 0) {
             return '/partida/resultado?id=' . (int) $partidaId;
+        }
+
+        if (is_string($valor) && self::esUrlInterna($valor)) {
+            return $valor;
         }
 
         return '/lobby/show';
