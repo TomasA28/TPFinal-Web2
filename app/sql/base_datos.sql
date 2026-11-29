@@ -419,12 +419,11 @@ ALTER TABLE compra_trampitas ADD INDEX idx_compra_fecha (fecha);
 
 INSERT INTO movimiento_trampitas (usuario_id, tipo, cantidad) VALUES (1, 'compra', 3);
 
-ALTER TABLE preguntas
-    ADD COLUMN activa TINYINT(1) NOT NULL DEFAULT 1;
+-- (columna 'activa' ya esta incluida en CREATE TABLE preguntas; ALTER redundante eliminado)
 
 
 
-CREATE TABLE preguntas_sugeridas (
+CREATE TABLE IF NOT EXISTS preguntas_sugeridas (
                                      id INT AUTO_INCREMENT PRIMARY KEY,
                                      usuario_id INT NOT NULL,
                                      descripcion TEXT NOT NULL,
