@@ -1,9 +1,13 @@
+<link rel="stylesheet" href="/public/css/trampitas.css">
+
 <main class="trampitas-page">
-    <section class="trampitas-card">
-        <h1>Mis trampitas</h1>
+    <div class="trampitas-layout">
+        <a href="/lobby/show" class="backButton"><span aria-hidden="true">←</span> Volver al lobby</a>
+        <section class="trampitas-card">
+        <h1>Tienda de trampitas</h1>
 
         <p class="trampitas-saldo">
-            <span>Saldo disponible:</span>
+            <span>Mis trampitas:</span>
             <strong>🪄 {{saldo}}</strong>
         </p>
 
@@ -19,7 +23,7 @@
             </p>
         {{/error}}
 
-        <h2>Comprar trampitas</h2>
+        <h2>Comprar trampitas:</h2>
 
         <form action="/trampitas/comprar" method="POST" class="trampitas-acciones">
             <input type="hidden" name="csrf" value="{{csrf}}">
@@ -42,7 +46,7 @@
         </p>
 
         <section class="trampitas-historial">
-            <h2>Historial</h2>
+            <h2>Historial de compras:</h2>
 
             <div class="trampitas-tabla-contenedor">
                 <table class="trampitas-tabla">
@@ -77,8 +81,6 @@
             </div>
         </section>
 
-        <p class="trampitas-volver">
-            <a href="/lobby/show">Volver al lobby</a>
-        </p>
     </section>
+    </div>
 </main>

@@ -3,17 +3,19 @@
     --ok: #2ecc71;
     --mal: #e74c3c;
     --tiempo: #f39c12;
-    --fondo-opcion: #ffffff;
-    --borde-opcion: #dfe4ea;
-    --texto-partida: #2d3436;
+    --fondo-opcion: rgba(37, 39, 82, 0.58);
+    --borde-opcion: rgba(197, 168, 232, 0.2);
+    --texto-partida: #F0F0FA;
     --radio: 14px;
 }
 
 /* ===== Panel principal ===== */
 .panel-partida {
-    background: #fff;
+    background: linear-gradient(150deg, rgba(37, 39, 82, 0.82), rgba(15, 17, 42, 0.92));
+    border: 1px solid var(--borde-opcion);
     border-radius: var(--radio);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .10);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
     padding: 20px;
     margin: 16px 8px;
     color: var(--texto-partida);
@@ -35,7 +37,8 @@
     min-width: 28px;
     padding: 2px 10px;
     border-radius: 999px;
-    background: #f1f2f6;
+    background: rgba(33, 192, 194, 0.12);
+    color: var(--texto-partida);
     font-weight: bold;
     text-align: center;
 }
@@ -59,7 +62,7 @@
 
 /* ===== Reloj ===== */
 .reloj {
-    background: #ecf0f1;
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 999px;
     height: 10px;
     margin-top: 14px;
@@ -80,7 +83,7 @@
     text-align: right;
     font-size: .85rem;
     margin: 4px 0 0;
-    color: #636e72;
+    color: #B8B8D0;
 }
 
 /* ===== Pregunta ===== */
@@ -123,8 +126,9 @@
 }
 .opcion:hover,
 .opcion:focus-visible {
-    border-color: var(--cat, #7f8c8d);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+    border-color: var(--cian, #21C0C2);
+    background: rgba(48, 69, 114, 0.38);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), 0 0 14px rgba(33, 192, 194, 0.12);
     transform: translateY(-2px);
     outline: none;
 }
@@ -205,9 +209,10 @@
     display: inline-block;
     padding: 14px 24px;
     margin: 6px 4px;
-    border: none;
-    border-radius: 999px;
-    background: #3498db;
+    border: 1px solid rgba(33, 192, 194, 0.6);
+    border-radius: var(--radio-boton, 12px);
+    background: linear-gradient(135deg, #1A8F99 0%, #167F89 42%, #226B91 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     color: #fff;
     font-size: 1rem;
     font-weight: bold;
@@ -215,9 +220,18 @@
     cursor: pointer;
     transition: transform .15s, box-shadow .15s;
 }
-.btn-accion:hover  { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.btn-accion:hover,
+.btn-accion:focus-visible  {
+    border-color: var(--cian, #21C0C2);
+    box-shadow: 0 0 22px rgba(33, 192, 194, 0.3), 0 16px 34px rgba(0, 0, 0, 0.38);
+    transform: translateY(-2px);
+}
 .btn-accion:active { transform: scale(.96); }
-.btn-accion.secundario { background: #fff; color: var(--texto-partida); border: 2px solid var(--borde-opcion); }
+.btn-accion.secundario {
+    background: rgba(18, 18, 49, 0.58);
+    color: var(--texto-partida);
+    border: 1px solid var(--borde-opcion);
+}
 
 /* ===== Animaciones ===== */
 @keyframes entrada { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -241,18 +255,17 @@
 
 .opcion-trampita { border-style: dashed; }
 .opcion-trampita:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
-.reloj-texto a { color: inherit; text-decoration: underline; }
 
 /* ===== Resumen de preguntas de la partida (para reportar) ===== */
 .resumen-preguntas {
     width: min(100%, 600px);
     margin: 0 auto 2rem;
     padding: 1.1rem 1.25rem;
-    border: 1px solid var(--borde, rgba(0,0,0,.1));
-    border-radius: 14px;
-    background: linear-gradient(145deg, var(--tarjeta, #fff), var(--superficie, #fff));
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
-    color: var(--texto, #2d3436);
+    border: 1px solid rgba(197, 168, 232, 0.2);
+    border-radius: 20px;
+    background: linear-gradient(150deg, rgba(37, 39, 82, 0.82), rgba(15, 17, 42, 0.92));
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color: #F0F0FA;
 }
 
 .resumen-preguntas-titulo {
@@ -281,9 +294,9 @@
     justify-content: space-between;
     gap: .75rem;
     padding: .55rem .7rem;
-    border: 1px solid rgba(0, 0, 0, .08);
+    border: 1px solid rgba(197, 168, 232, 0.12);
     border-radius: 10px;
-    background: rgba(255, 255, 255, .55);
+    background: rgba(35, 36, 78, 0.58);
 }
 
 .resumen-preguntas-texto {
@@ -308,7 +321,7 @@
     border: 1px solid rgba(212, 147, 20, .55);
     border-radius: 999px;
     background: rgba(212, 147, 20, .16);
-    color: #a05a12;
+    color: #f5c542;
     font-size: .75rem;
     font-weight: 700;
     text-decoration: none;
@@ -323,20 +336,20 @@
 }
 
 body:has(.panel-partida.final) .resumen-preguntas {
-    background: #fff;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+    background: linear-gradient(150deg, rgba(37, 39, 82, 0.82), rgba(15, 17, 42, 0.92));
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 body:has(.panel-partida.final) .resumen-preguntas-ayuda {
-    color: #636e72;
+    color: #B8B8D0;
 }
 
 body:has(.panel-partida.final) .resumen-preguntas-item {
-    background: #f7f8fa;
-    border-color: rgba(0, 0, 0, .06);
+    background: rgba(35, 36, 78, 0.58);
+    border-color: rgba(197, 168, 232, 0.12);
 }
 
 body:has(.panel-partida.final) .resumen-preguntas-reportar {
-    background: #fff;
-    color: #a05a12;
+    background: rgba(212, 147, 20, .16);
+    color: #f5c542;
 }

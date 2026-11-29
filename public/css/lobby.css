@@ -204,6 +204,29 @@ body:has(.lobby-page) {
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
+.lobby-play-button--trampitas {
+    border-color: rgba(245, 197, 66, 0.6);
+    background: linear-gradient(135deg, #B8860B 0%, #9A6B09 45%, #6E4B16 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 0 0 18px rgba(245, 197, 66, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.lobby-play-button--trampitas:hover,
+.lobby-play-button--trampitas:focus-visible {
+    border-color: #f5c542;
+    box-shadow: 0 0 22px rgba(245, 197, 66, 0.3), 0 16px 34px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.lobby-trampita-icon {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.7rem;
+    line-height: 2rem;
+    text-align: center;
+}
+
 .lobby-play-button--sugerir{
     border-color: rgba(232, 151, 84, 0.6);
     background: linear-gradient(135deg, #d4852b 0%, #b3721e 45%, #7e501b 100%);
@@ -229,6 +252,20 @@ body:has(.lobby-page) {
 .lobby-play-button--crear:focus-visible {
     border-color: var(--lila);
     box-shadow: 0 0 22px rgba(120, 80, 200, 0.3), 0 16px 34px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.lobby-play-button--metricas {
+    border-color: rgba(91, 224, 164, 0.6);
+    background: linear-gradient(135deg, #1E8E5A 0%, #167A4B 45%, #0F5D57 100%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 0 0 18px rgba(91, 224, 164, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.lobby-play-button--metricas:hover,
+.lobby-play-button--metricas:focus-visible {
+    border-color: #5BE0A4;
+    box-shadow: 0 0 22px rgba(91, 224, 164, 0.3), 0 16px 34px rgba(0, 0, 0, 0.38),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
