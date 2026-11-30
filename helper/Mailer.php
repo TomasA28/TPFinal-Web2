@@ -20,7 +20,8 @@ class Mailer
         $cfg = is_array($cfg) ? $cfg : [];
 
         $host = trim((string) ($cfg['smtp_host'] ?? 'sandbox.smtp.mailtrap.io'));
-        $port = (int) ($cfg['smtp_port'] ?? 2525);
+        // InfinityFree bloquea el puerto 2525; SMTP saliente debe ir por 587 con STARTTLS.
+        $port = (int) ($cfg['smtp_port'] ?? 587);
         $user = trim((string) ($cfg['smtp_user'] ?? ''));
         $pass = (string) ($cfg['smtp_pass'] ?? '');
         $secure = trim((string) ($cfg['smtp_secure'] ?? 'tls'));
@@ -43,7 +44,10 @@ class Mailer
         $this->mailer->SMTPSecure = ($secure === 'ssl')
             ? PHPMailer::ENCRYPTION_SMTPS
             : PHPMailer::ENCRYPTION_STARTTLS;
-        $this->mailer->Port = $port > 0 ? $port : 2525;
+        $this->mailer->Port = $port > 0 ? $port : 587;
+        // PHPMailer viene con Timeout = 300 (5 min) por defecto; con un puerto
+        // bloqueado eso se ve como "carga infinita". Limitamos la espera.
+        $this->mailer->Timeout = 10;
 
         // Configuración general
         $this->mailer->CharSet = 'UTF-8';

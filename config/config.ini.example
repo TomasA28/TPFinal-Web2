@@ -9,7 +9,8 @@ google_maps_api_key =
 
 ; SMTP
 smtp_host = sandbox.smtp.mailtrap.io
-smtp_port = 2525
+; En InfinityFree el puerto 2525 está bloqueado: usar 587 con smtp_secure = tls
+smtp_port = 587
 smtp_user =
 smtp_pass =
 smtp_secure = tls
