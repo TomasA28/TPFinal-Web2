@@ -17,10 +17,7 @@ class TrampitasController
 
     public function show()
     {
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) {
-            return;
-        }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
 
@@ -42,10 +39,7 @@ class TrampitasController
 
     public function comprar()
     {
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) {
-            return;
-        }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             Redirect::to('/trampitas/show');
@@ -65,15 +59,5 @@ class TrampitasController
         $_SESSION['trampitas_flash'] = $compraRealizada ? 'compra' : 'error';
 
         Redirect::to('/trampitas/show');
-    }
-
-    private function exigirLogin()
-    {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::toIndex();
-            return null;
-        }
-
-        return (int)$_SESSION['usuario_id'];
     }
 }

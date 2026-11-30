@@ -38,6 +38,14 @@ class Router
 
     private function getMethod($controller, $method)
     {
-        return method_exists($controller, $method) ? $method : $this->defaultMethod;
+        if (!is_string($method) || !method_exists($controller, $method)) {
+            return $this->defaultMethod;
+        }
+
+        // method_exists() también devuelve true para métodos privados, que no
+        // pueden despacharse desde acá. Solo se admiten acciones públicas.
+        $accion = new ReflectionMethod($controller, $method);
+
+        return $accion->isPublic() ? $method : $this->defaultMethod;
     }
 }

@@ -1,6 +1,7 @@
 <?php
 namespace app\controller;
 
+use Autorizacion;
 use Redirect;
 use Request;
 
@@ -19,16 +20,6 @@ class SugerenciasController
 
     public function show()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
-        if (!$this->esJugador()) {
-            Redirect::to('/lobby/show');
-            return;
-        }
-
         $exito = Request::get('exito') !== null ? "La sugerencia ha sido enviada!" : null;
         $this->render->renderiza("sugerenciasView", [
             "exito" => $exito,
@@ -38,26 +29,7 @@ class SugerenciasController
 
     public function enviarSugerencia()
     {
-        $esAjax = $this->esPedidoAjax();
-
-        if (!isset($_SESSION['usuario_id'])) {
-            if ($esAjax) {
-                $this->responderJson(401, ["ok" => false, "error" => "Tu sesión expiró. Iniciá sesión de nuevo."]);
-            } else {
-                Redirect::to('/login/show');
-            }
-            return;
-        }
-
-        if (!$this->esJugador()) {
-            if ($esAjax) {
-                $this->responderJson(403, ["ok" => false, "error" => "Solo los jugadores pueden enviar sugerencias."]);
-            } else {
-                Redirect::to('/lobby/show');
-            }
-            return;
-        }
-
+        $esAjax = Autorizacion::esAjax();
         $usuarioId = (int) $_SESSION['usuario_id'];
         $descripcion = Request::post('descripcion');
         $opcion_a = Request::post('opcion_a');
@@ -88,19 +60,6 @@ class SugerenciasController
             "error" => $resultado['error'],
             "categorias" => $this->categorias->listarParaSelect(true),
         ]);
-    }
-
-    private function esJugador()
-    {
-        return ($_SESSION['rol'] ?? null) === 'jugador';
-    }
-
-    private function esPedidoAjax()
-    {
-        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
-        $xhr = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '');
-
-        return strpos($accept, 'application/json') !== false || $xhr === 'xmlhttprequest';
     }
 
     private function responderJson($status, array $datos)

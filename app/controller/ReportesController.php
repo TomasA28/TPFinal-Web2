@@ -19,11 +19,6 @@ class ReportesController
 
     public function nueva()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
         $usuarioId = (int) $_SESSION['usuario_id'];
         $preguntaId = (int) Request::get('pregunta_id');
         $partidaId = (int) Request::get('partida_id');
@@ -44,11 +39,6 @@ class ReportesController
 
     public function crear()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
         $usuarioId = (int) $_SESSION['usuario_id'];
         $preguntaId = (int) Request::post('pregunta_id');
         $partidaId = (int) Request::post('partida_id');

@@ -19,16 +19,6 @@ class PreguntasController
 
     public function show()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
-        if (!$this->puedeGestionar()) {
-            Redirect::to('/lobby/show');
-            return;
-        }
-
         $exito = Request::get('exito') !== null ? "La pregunta fue creada correctamente." : null;
         $this->render->renderiza("preguntasView", [
             "exito" => $exito,
@@ -38,16 +28,6 @@ class PreguntasController
 
     public function crear()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
-        if (!$this->puedeGestionar()) {
-            Redirect::to('/lobby/show');
-            return;
-        }
-
         $usuarioId = (int) $_SESSION['usuario_id'];
         $descripcion = Request::post('descripcion');
         $opcion_a = Request::post('opcion_a');
@@ -69,10 +49,5 @@ class PreguntasController
             "error" => $resultado['error'],
             "categorias" => $this->categorias->listarParaSelect(),
         ]);
-    }
-
-    private function puedeGestionar()
-    {
-        return in_array($_SESSION['rol'] ?? null, ['editor', 'administrador'], true);
     }
 }

@@ -18,8 +18,7 @@ class PartidaController
 
     public function iniciarVsBot()
     {
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) { return; }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         if ($this->model->getPartidaActiva($usuarioId) !== null) {
             Redirect::to('/partida/jugar');
@@ -56,8 +55,7 @@ class PartidaController
     public function jugar()
     {
         $this->evitarCache();
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) { return; }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         // La partida activa se resuelve desde el usuario de la sesión, no desde
         // un id enviado por la URL o por el formulario.
@@ -103,8 +101,7 @@ class PartidaController
     public function responder()
     {
         $this->evitarCache();
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) { return; }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         if (!$this->esPost()) {
             Redirect::to('/lobby/show');
@@ -141,8 +138,7 @@ class PartidaController
     public function resultado()
     {
         $this->evitarCache();
-        $usuarioId = $this->exigirLogin();
-        if (!$usuarioId) { return; }
+        $usuarioId = (int) $_SESSION['usuario_id'];
 
         $data = $this->model->getResultado(Request::get('id'));
         if (!$data || (int)$data['jugador1_id'] !== $usuarioId) {
@@ -157,17 +153,6 @@ class PartidaController
 
         $data['logueado'] = true;
         $this->render->renderiza('partida_resultado', $data);
-    }
-
-
-
-    private function exigirLogin()
-    {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::toIndex();
-            return null;
-        }
-        return (int)$_SESSION['usuario_id'];
     }
 
 

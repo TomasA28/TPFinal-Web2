@@ -1,6 +1,7 @@
 <?php
 namespace app\controller;
 
+use Autorizacion;
 use Redirect;
 use Request;
 
@@ -52,11 +53,6 @@ class JuegoController
 
     public function nuevaPartida()
     {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
         $this->evitarCache();
         $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
         if ($this->juegoModel->tienePartidaVsBotActiva($usuarioId)) {
@@ -158,8 +154,7 @@ class JuegoController
             return;
         }
 
-        $esAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
-            && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        $esAjax = Autorizacion::esAjax();
         $respuestaElegida = Request::post('respuesta');
         $preguntaId = Request::post('pregunta_id');
 
@@ -300,11 +295,6 @@ class JuegoController
     public function resumen()
     {
         $this->evitarCache();
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return;
-        }
-
         if (empty($_SESSION['ultimo_resumen'])) {
             Redirect::to('/juego/jugar');
             return;

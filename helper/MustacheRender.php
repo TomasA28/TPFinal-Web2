@@ -31,7 +31,7 @@ class MustacheRender
 
     private function agregarDatosHeader($data)
     {
-        $rol = $_SESSION['rol'] ?? null;
+        $rol = Autorizacion::rol();
 
         if (!isset($data['google_maps_api_key'])) {
             $cfg = @parse_ini_file(dirname(__DIR__) . '/config/config.ini');
@@ -42,9 +42,9 @@ class MustacheRender
 
         $data['logueado'] = isset($_SESSION['usuario_id']);
         $data['rol'] = $rol;
-        $data['esJugador'] = $rol === 'jugador';
-        $data['esEditor'] = in_array($rol, ['editor', 'administrador'], true);
-        $data['esAdmin'] = $rol === 'administrador';
+        $data['esJugador'] = $rol === Autorizacion::JUGADOR;
+        $data['esEditor'] = in_array($rol, [Autorizacion::EDITOR, Autorizacion::ADMIN], true);
+        $data['esAdmin'] = $rol === Autorizacion::ADMIN;
 
         if (!$data['logueado']) {
             return $data;

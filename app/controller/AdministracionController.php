@@ -28,10 +28,6 @@ class AdministracionController
 
     public function show()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $seccion = Request::get('seccion', 'sugerencias');
         if (!in_array($seccion, self::SECCIONES, true)) {
             $seccion = 'sugerencias';
@@ -72,10 +68,6 @@ class AdministracionController
 
     public function crearCategoria()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->categorias->crear(
             Request::post('nombre'),
             Request::post('color')
@@ -91,10 +83,6 @@ class AdministracionController
 
     public function guardarCategoria()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->categorias->actualizar(
             (int) Request::post('id'),
             Request::post('nombre'),
@@ -111,10 +99,6 @@ class AdministracionController
 
     public function activarCategoria()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->categorias->activar((int) Request::post('id'));
 
         if ($resultado['ok']) {
@@ -127,10 +111,6 @@ class AdministracionController
 
     public function desactivarCategoria()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->categorias->desactivar((int) Request::post('id'));
 
         if ($resultado['ok']) {
@@ -143,10 +123,6 @@ class AdministracionController
 
     public function aprobarSugerencia()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->sugerencias->aprobar((int) Request::post('id'), $this->usuarioId());
 
         if ($resultado['ok']) {
@@ -162,10 +138,6 @@ class AdministracionController
 
     public function rechazarSugerencia()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $resultado = $this->sugerencias->rechazar(
             (int) Request::post('id'),
             Request::post('motivo'),
@@ -182,10 +154,6 @@ class AdministracionController
 
     public function sugerenciaForm()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $sugerencia = $this->sugerencias->getPorId((int) Request::get('id'));
 
         if ($sugerencia === null || $sugerencia['estado'] !== 'pendiente') {
@@ -208,10 +176,6 @@ class AdministracionController
 
     public function aprobarSugerenciaEditada()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $sugerenciaId = (int) Request::post('sugerencia_id');
         $datos = $this->datosPreguntaPost();
         $resultado = $this->sugerencias->aprobar($sugerenciaId, $this->usuarioId(), $datos);
@@ -245,10 +209,6 @@ class AdministracionController
 
     public function resolverReporte()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $reporteId = (int) Request::post('id');
         $accion    = Request::post('accion');
         $reporte   = $this->reportes->getPorId($reporteId);
@@ -309,10 +269,6 @@ class AdministracionController
 
     public function preguntaForm()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $modo      = Request::get('modo', 'crear');
         $pregunta  = null;
         $reporteId = (int) Request::get('reporte_id', 0);
@@ -346,10 +302,6 @@ class AdministracionController
 
     public function guardarPregunta()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $preguntaId = (int) Request::post('pregunta_id');
         $reporteId  = (int) Request::post('reporte_id');
         $datos      = $this->datosPreguntaPost();
@@ -420,10 +372,6 @@ class AdministracionController
 
     public function cambiarEstadoPregunta()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $preguntaId = (int) Request::post('id');
         $activa     = Request::post('activa') === '1' ? 1 : 0;
 
@@ -444,10 +392,6 @@ class AdministracionController
 
     public function eliminarPregunta()
     {
-        if (!$this->exigirEditor()) {
-            return;
-        }
-
         $preguntaId = (int) Request::post('id');
 
         $resultado = $this->preguntas->eliminar($preguntaId);
@@ -831,20 +775,5 @@ class AdministracionController
     private function usuarioId()
     {
         return (int) ($_SESSION['usuario_id'] ?? 0);
-    }
-
-    private function exigirEditor()
-    {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::to('/login/show');
-            return false;
-        }
-
-        if (!in_array($_SESSION['rol'] ?? null, ['editor', 'administrador'], true)) {
-            Redirect::to('/lobby/show');
-            return false;
-        }
-
-        return true;
     }
 }

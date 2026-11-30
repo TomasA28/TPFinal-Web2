@@ -1,7 +1,6 @@
 <?php
 
 namespace app\controller;
-use Redirect;
 use Request;
 class AdminController
 {
@@ -16,9 +15,6 @@ class AdminController
 
     public function show()
     {
-
-        if (!$this->exigirAdmin()) { return; }
-
         $periodo = $this->model->periodoValido(Request::get('periodo'));
 
         $porPais = $this->model->getUsuariosPorPais($periodo);
@@ -47,8 +43,6 @@ class AdminController
 
     public function trampitas()
     {
-        if (!$this->exigirAdmin()) { return; }
-
         $periodo = $this->model->periodoValido(Request::get('periodo'));
 
         $data = [
@@ -74,18 +68,5 @@ class AdminController
             ];
         }
         return $out;
-    }
-
-    private function exigirAdmin()
-    {
-        if (!isset($_SESSION['usuario_id'])) {
-            Redirect::toIndex();
-            return false;
-        }
-        if (($_SESSION['rol'] ?? '') !== 'administrador') {
-            Redirect::to('/lobby/show');
-            return false;
-        }
-        return true;
     }
 }
