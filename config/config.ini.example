@@ -4,7 +4,9 @@ db_user = root
 db_pass =
 db_name = my_web
 
-; Google Maps API Key (restringir por HTTP referrer en la consola de Google Cloud)
+; Google Maps API Key: solo se usa para dibujar el mapa (Maps JavaScript API).
+; Restringir por HTTP referrer en la consola de Google Cloud.
+; La geocodificacion NO usa esta clave: usa Nominatim/BigDataCloud sin billing.
 google_maps_api_key =
 
 ; SMTP

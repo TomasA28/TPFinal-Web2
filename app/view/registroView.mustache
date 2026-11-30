@@ -44,6 +44,10 @@
                 <input type="hidden" id="ciudad" name="ciudad" value="">
                 <div id="mapa"></div>
                 <p id="ubicacionTexto" class="ubicacion-texto" style="margin-top:8px;font-size:14px;color:#444;"></p>
+                <small style="display:block;margin-top:2px;font-size:11px;color:#666;">
+                    Ubicación calculada con datos de
+                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+                </small>
             </div>
             <div>
                 <label for="mail">Correo electrónico:</label>
@@ -70,8 +74,8 @@
     </form>
 </div>
 <script>
-    // Se inicializa dentro de loadMap(), cuando la API de Google Maps ya está lista.
-    let geocoder = null;
+    // Evita que una respuesta vieja sobrescriba la ubicación actual.
+    let ubicacionRequestId = 0;
 
     function loadMap() {
 
@@ -107,38 +111,47 @@
             actualizarCoordenadas(event.latLng);
         });
 
-        // El Geocoder se crea acá, recién cuando la API terminó de cargar.
-        geocoder = new google.maps.Geocoder();
-
-        // Geocodificar la ubicación inicial para obtener pais/ciudad
+        // Geocodificar la ubicación inicial (sin Google Geocoder).
         actualizarCoordenadas(marker.getPosition());
     }
 
     function actualizarCoordenadas(latLng) {
-        document.getElementById("lat").value = latLng.lat();
-        document.getElementById("lng").value = latLng.lng();
+        const lat = latLng.lat();
+        const lng = latLng.lng();
 
-        if (!geocoder) {
-            return;
-        }
+        document.getElementById("lat").value = lat;
+        document.getElementById("lng").value = lng;
 
-        geocoder.geocode({ location: latLng }, function (results, status) {
-            if (status === "OK" && results && results[0]) {
-                let pais = "";
-                let ciudad = "";
-                for (const comp of results[0].address_components) {
-                    if (comp.types.indexOf("country") !== -1) { pais = comp.long_name; }
-                    if (comp.types.indexOf("locality") !== -1 || comp.types.indexOf("postal_town") !== -1) { ciudad = comp.long_name; }
-                    if (ciudad === "" && comp.types.indexOf("administrative_area_level_2") !== -1) { ciudad = comp.long_name; }
+        const textoUbicacion = document.getElementById("ubicacionTexto");
+        textoUbicacion.textContent = "Buscando ubicación...";
+
+        const requestId = ++ubicacionRequestId;
+
+        fetch("/registro/ubicacion?lat=" + encodeURIComponent(lat) + "&lng=" + encodeURIComponent(lng), {
+            headers: { "Accept": "application/json" }
+        })
+            .then(function (respuesta) {
+                if (!respuesta.ok) {
+                    throw new Error("No se pudo resolver la ubicación");
                 }
+                return respuesta.json();
+            })
+            .then(function (geo) {
+                if (requestId !== ubicacionRequestId) {
+                    return;
+                }
+                const pais = geo.pais || "";
+                const ciudad = geo.ciudad || "";
                 document.getElementById("pais").value = pais;
                 document.getElementById("ciudad").value = ciudad;
                 const texto = ciudad ? (ciudad + ", " + pais) : pais;
-                document.getElementById("ubicacionTexto").textContent = texto ? ("Ubicación: " + texto) : "";
-            } else {
-                document.getElementById("ubicacionTexto").textContent = "";
-            }
-        });
+                textoUbicacion.textContent = texto ? ("Ubicación: " + texto) : "";
+            })
+            .catch(function () {
+                if (requestId === ubicacionRequestId) {
+                    textoUbicacion.textContent = "";
+                }
+            });
     }
 
     runMapInit(loadMap);

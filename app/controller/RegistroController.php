@@ -31,6 +31,26 @@ class RegistroController
         $this->render->renderiza("registroView", $data);
     }
 
+    /**
+     * Endpoint usado por el mapa del registro para mostrar ciudad/país en vivo.
+     * Devuelve JSON y no depende de Google (ver GeocodingService).
+     */
+    public function ubicacion()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+        $geo = \app\model\GeocodingService::resolver(
+            Request::get('lat'),
+            Request::get('lng')
+        );
+
+        echo json_encode([
+            'pais' => $geo['pais'] ?? null,
+            'ciudad' => $geo['ciudad'] ?? null,
+        ]);
+    }
+
     public function crear()
     {
         $nombre = Request::post('nombre');
