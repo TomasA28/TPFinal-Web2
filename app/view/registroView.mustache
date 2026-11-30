@@ -70,6 +70,9 @@
     </form>
 </div>
 <script>
+    // Se inicializa dentro de loadMap(), cuando la API de Google Maps ya está lista.
+    let geocoder = null;
+
     function loadMap() {
 
         var mapOptions = {
@@ -104,15 +107,20 @@
             actualizarCoordenadas(event.latLng);
         });
 
+        // El Geocoder se crea acá, recién cuando la API terminó de cargar.
+        geocoder = new google.maps.Geocoder();
+
         // Geocodificar la ubicación inicial para obtener pais/ciudad
         actualizarCoordenadas(marker.getPosition());
     }
 
-    const geocoder = new google.maps.Geocoder();
-
     function actualizarCoordenadas(latLng) {
         document.getElementById("lat").value = latLng.lat();
         document.getElementById("lng").value = latLng.lng();
+
+        if (!geocoder) {
+            return;
+        }
 
         geocoder.geocode({ location: latLng }, function (results, status) {
             if (status === "OK" && results && results[0]) {
