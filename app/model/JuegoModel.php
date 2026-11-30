@@ -200,7 +200,8 @@ class JuegoModel
     {
         $usuarioId = (int) $usuarioId;
         $preguntaActiva = $this->database->queryOne(
-            "SELECT pa.pregunta_id, p.respuesta_correcta, (pa.expira_en <= NOW()) AS expirada
+            "SELECT pa.pregunta_id, p.respuesta_correcta, (pa.expira_en <= NOW()) AS expirada,
+                    p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d
              FROM preguntas_activas pa
              INNER JOIN preguntas p ON p.id = pa.pregunta_id
              WHERE pa.usuario_id = ?",
@@ -233,7 +234,16 @@ class JuegoModel
             "INSERT INTO respuestas (usuario_id, pregunta_id, es_correcta) VALUES (?, ?, ?)",
             [$usuarioId, $preguntaId, $esCorrecta ? 1 : 0]
         );
-        return ['es_correcta' => $esCorrecta, 'pregunta_id' => $preguntaId, 'tiempo_agotado' => $expirada];
+        $opciones = [
+            'A' => $preguntaActiva['opcion_a'],
+            'B' => $preguntaActiva['opcion_b'],
+            'C' => $preguntaActiva['opcion_c'],
+            'D' => $preguntaActiva['opcion_d'],
+        ];
+        $respuestaCorrecta = $preguntaActiva['respuesta_correcta'];
+        $respuestaCorrectaTexto = $opciones[$respuestaCorrecta] ?? null;
+        return ['es_correcta' => $esCorrecta, 'pregunta_id' => $preguntaId, 'tiempo_agotado' => $expirada,
+                'respuesta_correcta' => $respuestaCorrecta, 'respuesta_correcta_texto' => $respuestaCorrectaTexto];
     }
 
     private function getEstadisticasUsuario($usuarioId)

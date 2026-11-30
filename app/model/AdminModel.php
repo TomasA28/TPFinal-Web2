@@ -44,7 +44,7 @@ class AdminModel
             'jugadores'         => $uno("SELECT COUNT(DISTINCT r.usuario_id) AS n
                                          FROM respuestas r
                                          INNER JOIN usuarios u ON u.id = r.usuario_id
-                                         WHERE u.es_bot = 0 AND u.rol = 'jugador' AND r.fecha >= $d"),
+                                         WHERE u.es_bot = 0 AND r.fecha >= $d"),
             'partidas'          => $uno("SELECT COUNT(*) AS n FROM partida WHERE fecha >= $d"),
             'preguntas'         => $uno("SELECT COUNT(*) AS n FROM preguntas WHERE activa = 1 AND fecha_creacion >= $d"),
             'preguntas_creadas' => $uno("SELECT COUNT(*) AS n FROM preguntas WHERE fecha_creacion >= $d"),
@@ -117,17 +117,15 @@ class AdminModel
     {
         return $this->database->queryAll(
             "SELECT u.id, u.usuario,
-                    COALESCE(c.compradas, 0) AS compradas,
-                    COALESCE(m.usadas, 0)    AS usadas,
-                    COALESCE(c.compradas, 0) - COALESCE(m.usadas, 0) AS saldo
+                    COALESCE(SUM(CASE WHEN m.tipo = 'compra' THEN m.cantidad END), 0) AS compradas,
+                    COALESCE(SUM(CASE WHEN m.tipo = 'uso'    THEN m.cantidad END), 0) AS usadas,
+                    COALESCE(SUM(CASE m.tipo WHEN 'compra' THEN m.cantidad
+                                             WHEN 'uso'    THEN -m.cantidad ELSE 0 END), 0) AS saldo
              FROM usuarios u
-             LEFT JOIN (SELECT usuario_id, SUM(cantidad) AS compradas
-                        FROM compra_trampitas WHERE estado = 'confirmada'
-                        GROUP BY usuario_id) c ON c.usuario_id = u.id
-             LEFT JOIN (SELECT usuario_id, SUM(cantidad) AS usadas
-                        FROM movimiento_trampitas WHERE tipo = 'uso'
-                        GROUP BY usuario_id) m ON m.usuario_id = u.id
-             WHERE u.es_bot = 0 AND (c.compradas IS NOT NULL OR m.usadas IS NOT NULL)
+             LEFT JOIN movimiento_trampitas m ON m.usuario_id = u.id
+             WHERE u.es_bot = 0
+             GROUP BY u.id, u.usuario
+             HAVING COUNT(m.id) > 0
              ORDER BY compradas DESC"
         );
     }

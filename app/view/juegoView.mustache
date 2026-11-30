@@ -87,6 +87,12 @@
             <span id="resultado-modal-icono" class="resultado-modal__icono" aria-hidden="true">{{resultado_icono}}</span>
             <h2 id="resultado-modal-titulo">{{resultado_titulo}}</h2>
             <p id="resultado-modal-mensaje">{{resultado_mensaje}} <strong id="resultado-modal-puntaje">{{puntaje_resultado}}</strong><span id="resultado-modal-sufijo">{{resultado_sufijo}}</span></p>
+            {{#respuesta_correcta}}
+            <p id="resultado-modal-correcta" class="resultado-modal__correcta">La respuesta correcta era: <strong id="resultado-modal-letra">{{respuesta_correcta}}{{#respuesta_correcta_texto}} - {{respuesta_correcta_texto}}{{/respuesta_correcta_texto}}</strong></p>
+            {{/respuesta_correcta}}
+            {{^respuesta_correcta}}
+            <p id="resultado-modal-correcta" class="resultado-modal__correcta" hidden>La respuesta correcta era: <strong id="resultado-modal-letra"></strong></p>
+            {{/respuesta_correcta}}
             <div class="resultado-modal__acciones">
                 <a id="resultado-modal-accion" href="{{resultado_url}}" class="w3-button btn-cancha w3-round">{{resultado_accion}}</a>
                 <a id="resultado-modal-reportar" href="/reportes/nueva?pregunta_id={{pregunta_id}}&amp;volver={{resultado_url}}" class="resultado-modal__accion--secundaria">Reportar pregunta</a>
@@ -185,6 +191,24 @@
                 message.firstChild.textContent = isCorrect
                     ? 'Tu puntaje actual es: '
                     : (tiempoAgotado ? 'Tu puntaje final es: ' : 'Hiciste un total de: ');
+                let correctaParagraph = document.getElementById('resultado-modal-correcta');
+                if (!correctaParagraph) {
+                    correctaParagraph = document.createElement('p');
+                    correctaParagraph.id = 'resultado-modal-correcta';
+                    correctaParagraph.className = 'resultado-modal__correcta';
+                    correctaParagraph.hidden = true;
+                    correctaParagraph.innerHTML = 'La respuesta correcta era: <strong id="resultado-modal-letra"></strong>';
+                    message.insertAdjacentElement('afterend', correctaParagraph);
+                }
+                const correctaLetra = document.getElementById('resultado-modal-letra');
+                if (!isCorrect && result.respuesta_correcta) {
+                    const letra = result.respuesta_correcta;
+                    const texto = result.respuesta_correcta_texto;
+                    correctaLetra.textContent = letra + (texto ? ' - ' + texto : '');
+                    correctaParagraph.hidden = false;
+                } else {
+                    correctaParagraph.hidden = true;
+                }
                 score.textContent = resultScore;
                 suffix.textContent = isCorrect ? '' : ' puntos.';
                 action.href = result.url_redireccion;

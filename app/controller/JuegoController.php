@@ -203,6 +203,8 @@ class JuegoController
         $preguntaId = (int) $resultado['pregunta_id'];
         $esCorrecta = (bool) $resultado['es_correcta'];
         $tiempoAgotado = (bool) ($resultado['tiempo_agotado'] ?? false);
+        $respuestaCorrecta = $resultado['respuesta_correcta'] ?? null;
+        $respuestaCorrectaTexto = $resultado['respuesta_correcta_texto'] ?? null;
 
         unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
 
@@ -233,6 +235,8 @@ class JuegoController
                 'resultado_url' => $urlRedireccion,
                 'resultado_accion' => 'Siguiente pregunta',
                 'pregunta_id' => (int) $preguntaId,
+                'respuesta_correcta' => $respuestaCorrecta,
+                'respuesta_correcta_texto' => $respuestaCorrectaTexto,
             ];
         } else {
             $usuarioId = $_SESSION['usuario_id'];
@@ -262,6 +266,8 @@ class JuegoController
                 'resultado_url' => $urlRedireccion,
                 'resultado_accion' => 'Volver al lobby',
                 'pregunta_id' => (int) $preguntaId,
+                'respuesta_correcta' => $respuestaCorrecta,
+                'respuesta_correcta_texto' => $respuestaCorrectaTexto,
             ];
 
             unset($_SESSION['preguntas_vistas'], $_SESSION['puntaje_actual']);
@@ -273,6 +279,8 @@ class JuegoController
                 'es_correcta' => (bool) $esCorrecta,
                 'url_redireccion' => $urlRedireccion,
                 'tiempo_agotado' => (bool) $tiempoAgotado,
+                'respuesta_correcta' => $respuestaCorrecta,
+                'respuesta_correcta_texto' => $respuestaCorrectaTexto,
             ];
             $respuesta[$esCorrecta ? 'puntaje_actual' : 'puntaje_final'] = $puntaje;
             $this->responderAjax($respuesta);
