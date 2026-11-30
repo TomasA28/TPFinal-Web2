@@ -57,7 +57,8 @@
 
         <div class="grupo-formulario">
             <label for="detalle">Detalle del reporte:</label>
-            <textarea id="detalle" name="detalle" placeholder="Contanos qué pasó. Obligatorio si elegís \"Otro motivo\"."></textarea>
+            <textarea id="detalle" name="detalle" placeholder="Contanos qué pasó. Obligatorio si elegís \" Otro
+                motivo\"."></textarea>
         </div>
 
         <div class="acciones-pregunta-form">
@@ -79,28 +80,28 @@
 </main>
 
 <script>
-(function () {
-    var radios = document.querySelectorAll('input[name="motivo"]');
-    var detalle = document.getElementById('detalle');
+    (function () {
+        var radios = document.querySelectorAll('input[name="motivo"]');
+        var detalle = document.getElementById('detalle');
 
-    function actualizar() {
-        var seleccionado = document.querySelector('input[name="motivo"]:checked');
-        if (!seleccionado) {
-            detalle.required = false;
-            return;
+        function actualizar() {
+            var seleccionado = document.querySelector('input[name="motivo"]:checked');
+            if (!seleccionado) {
+                detalle.required = false;
+                return;
+            }
+            detalle.required = seleccionado.value === 'otro';
+            detalle.placeholder = seleccionado.value === 'otro'
+                ? 'Contanos qué pasó.'
+                : 'Podés agregar un detalle opcional.';
         }
-        detalle.required = seleccionado.value === 'otro';
-        detalle.placeholder = seleccionado.value === 'otro'
-            ? 'Contanos qué pasó.'
-            : 'Podés agregar un detalle opcional.';
-    }
 
-    radios.forEach(function (radio) {
-        radio.addEventListener('change', actualizar);
-    });
+        radios.forEach(function (radio) {
+            radio.addEventListener('change', actualizar);
+        });
 
-    if (detalle) {
-        actualizar();
-    }
-})();
+        if (detalle) {
+            actualizar();
+        }
+    })();
 </script>

@@ -2,443 +2,447 @@
 
 <div class="admin-layout">
     <main class="admin-page">
-    <a href="/lobby/show" class="admin-back">← Volver al lobby</a>
-    <header class="admin-header">
-        <div>
-            <h1>Administrar preguntas</h1>
-            <p>Revisá sugerencias, gestioná reportes y administrá el banco de preguntas del juego.</p>
-        </div>
-    </header>
-
-    <nav class="admin-tabs" aria-label="Secciones de administración">
-        <a href="/administracion/show?seccion=sugerencias"
-            class="admin-tab {{#es_seccion_sugerencias}}activa{{/es_seccion_sugerencias}}">
-            Sugerencias
-            {{#pendientes_sugerencias}}<span
-                class="admin-badge">{{pendientes_sugerencias}}</span>{{/pendientes_sugerencias}}
-        </a>
-        <a href="/administracion/show?seccion=reportes"
-            class="admin-tab {{#es_seccion_reportes}}activa{{/es_seccion_reportes}}">
-            Reportes
-            {{#pendientes_reportes}}<span
-                class="admin-badge admin-badge-alerta">{{pendientes_reportes}}</span>{{/pendientes_reportes}}
-        </a>
-        <a href="/administracion/show?seccion=preguntas"
-            class="admin-tab {{#es_seccion_preguntas}}activa{{/es_seccion_preguntas}}">
-            Gestionar preguntas
-            {{#total_preguntas}}<span class="admin-badge">{{total_preguntas}}</span>{{/total_preguntas}}
-        </a>
-        <a href="/administracion/show?seccion=categorias"
-            class="admin-tab {{#es_seccion_categorias}}activa{{/es_seccion_categorias}}">
-            Categorías
-            {{#total_categorias}}<span class="admin-badge">{{total_categorias}}</span>{{/total_categorias}}
-        </a>
-    </nav>
-
-    {{#exito}}<div class="admin-alerta admin-alerta-exito" role="status">{{exito}}</div>{{/exito}}
-    {{#error}}<div class="admin-alerta admin-alerta-error" role="alert">{{error}}</div>{{/error}}
-
-    {{#es_seccion_sugerencias}}
-    <section class="admin-seccion" aria-labelledby="titulo-sugerencias">
-        <div class="admin-seccion-header">
+        <a href="/lobby/show" class="admin-back">← Volver al lobby</a>
+        <header class="admin-header">
             <div>
-                <h2 id="titulo-sugerencias">Sugerencias de jugadores</h2>
-                <p>Aprobá, editá o rechazá las preguntas propuestas por los jugadores.</p>
+                <h1>Administrar preguntas</h1>
+                <p>Revisá sugerencias, gestioná reportes y administrá el banco de preguntas del juego.</p>
             </div>
-        </div>
+        </header>
 
-        <div class="admin-filtros">
-            <a href="/administracion/show?seccion=sugerencias&estado=pendiente"
-                class="{{#filtro_pendiente}}activo{{/filtro_pendiente}}">Pendientes ({{pendientes_sugerencias}})</a>
-            <a href="/administracion/show?seccion=sugerencias&estado=aprobada"
-                class="{{#filtro_aprobada}}activo{{/filtro_aprobada}}">Aprobadas ({{aprobadas_sugerencias}})</a>
-            <a href="/administracion/show?seccion=sugerencias&estado=rechazada"
-                class="{{#filtro_rechazada}}activo{{/filtro_rechazada}}">Rechazadas ({{rechazadas_sugerencias}})</a>
-            <a href="/administracion/show?seccion=sugerencias&estado=todas"
-                class="{{#filtro_todas}}activo{{/filtro_todas}}">Todas</a>
-        </div>
-
-        {{#hay_sugerencias}}
-        <div class="admin-lista">
-            {{#sugerencias}}
-            <article class="admin-card">
-                <header>
-                    <span class="admin-estado admin-estado-{{estado}}">{{estado_texto}}</span>
-                    <span class="admin-card-meta">Sugerida por <strong>{{usuario_nombre}}</strong> · {{fecha}}</span>
-                </header>
-
-                <h3>{{descripcion}}</h3>
-
-                <ul class="admin-opciones">
-                    <li class="{{#es_correcta_a}}correcta{{/es_correcta_a}}">
-                        <b>A.</b> {{opcion_a}}{{#es_correcta_a}} <span
-                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_a}}
-                    </li>
-                    <li class="{{#es_correcta_b}}correcta{{/es_correcta_b}}">
-                        <b>B.</b> {{opcion_b}}{{#es_correcta_b}} <span
-                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_b}}
-                    </li>
-                    <li class="{{#es_correcta_c}}correcta{{/es_correcta_c}}">
-                        <b>C.</b> {{opcion_c}}{{#es_correcta_c}} <span
-                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_c}}
-                    </li>
-                    <li class="{{#es_correcta_d}}correcta{{/es_correcta_d}}">
-                        <b>D.</b> {{opcion_d}}{{#es_correcta_d}} <span
-                            class="admin-tag-correcta">Correcta</span>{{/es_correcta_d}}
-                    </li>
-                </ul>
-
-                <p class="admin-meta">Categoría: <strong>{{categoria}}</strong></p>
-
-                {{#estado_pendiente}}
-                <div class="admin-acciones">
-                    <form method="post" action="/administracion/aprobarSugerencia"
-                        data-confirm="¿Aprobar esta sugerencia y agregarla al juego?">
-                        <input type="hidden" name="id" value="{{id}}">
-                        <button type="submit" class="admin-btn admin-btn-ok">Aprobar</button>
-                    </form>
-
-                    <a href="/administracion/sugerenciaForm?id={{id}}" class="admin-btn admin-btn-editar">
-                        Editar y aprobar
-                    </a>
-
-                    <details class="admin-rechazo">
-                        <summary class="admin-btn admin-btn-peligro">Rechazar</summary>
-                        <form method="post" action="/administracion/rechazarSugerencia">
-                            <input type="hidden" name="id" value="{{id}}">
-                            <label for="motivo-sugerencia-{{id}}">Motivo del rechazo (obligatorio)</label>
-                            <textarea id="motivo-sugerencia-{{id}}" name="motivo" required
-                                placeholder="Contale al jugador por qué no se aprueba su sugerencia."></textarea>
-                            <button type="submit" class="admin-btn admin-btn-peligro">Confirmar rechazo</button>
-                        </form>
-                    </details>
-                </div>
-                {{/estado_pendiente}}
-
-                {{#estado_rechazada}}
-                <p class="admin-resolucion"><strong>Motivo del rechazo:</strong> {{motivo_rechazo}}</p>
-                {{/estado_rechazada}}
-
-                {{#revisado_info}}<p class="admin-resolucion">{{revisado_info}}</p>{{/revisado_info}}
-            </article>
-            {{/sugerencias}}
-        </div>
-
-        {{#hay_paginacion}}
-        <nav class="admin-paginacion" aria-label="Paginación de sugerencias">
-            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
-            <div class="admin-paginacion-lista">
-                {{#paginas}}
-                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
-                {{/paginas}}
-            </div>
-            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
-            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+        <nav class="admin-tabs" aria-label="Secciones de administración">
+            <a href="/administracion/show?seccion=sugerencias"
+                class="admin-tab {{#es_seccion_sugerencias}}activa{{/es_seccion_sugerencias}}">
+                Sugerencias
+                {{#pendientes_sugerencias}}<span
+                    class="admin-badge">{{pendientes_sugerencias}}</span>{{/pendientes_sugerencias}}
+            </a>
+            <a href="/administracion/show?seccion=reportes"
+                class="admin-tab {{#es_seccion_reportes}}activa{{/es_seccion_reportes}}">
+                Reportes
+                {{#pendientes_reportes}}<span
+                    class="admin-badge admin-badge-alerta">{{pendientes_reportes}}</span>{{/pendientes_reportes}}
+            </a>
+            <a href="/administracion/show?seccion=preguntas"
+                class="admin-tab {{#es_seccion_preguntas}}activa{{/es_seccion_preguntas}}">
+                Gestionar preguntas
+                {{#total_preguntas}}<span class="admin-badge">{{total_preguntas}}</span>{{/total_preguntas}}
+            </a>
+            <a href="/administracion/show?seccion=categorias"
+                class="admin-tab {{#es_seccion_categorias}}activa{{/es_seccion_categorias}}">
+                Categorías
+                {{#total_categorias}}<span class="admin-badge">{{total_categorias}}</span>{{/total_categorias}}
+            </a>
         </nav>
-        {{/hay_paginacion}}
-        {{/hay_sugerencias}}
-        {{^hay_sugerencias}}
-        <p class="admin-vacio">No hay sugerencias en este estado.</p>
-        {{/hay_sugerencias}}
-    </section>
-    {{/es_seccion_sugerencias}}
 
-    {{#es_seccion_reportes}}
-    <section class="admin-seccion" aria-labelledby="titulo-reportes">
-        <div class="admin-seccion-header">
-            <div>
-                <h2 id="titulo-reportes">Reportes de preguntas</h2>
-                <p>Los jugadores reportan preguntas al terminar una partida. Resolvé cada reporte editando, desactivando
-                    o eliminando la pregunta, o cerralo sin cambios.</p>
+        {{#exito}}<div class="admin-alerta admin-alerta-exito" role="status">{{exito}}</div>{{/exito}}
+        {{#error}}<div class="admin-alerta admin-alerta-error" role="alert">{{error}}</div>{{/error}}
+
+        {{#es_seccion_sugerencias}}
+        <section class="admin-seccion" aria-labelledby="titulo-sugerencias">
+            <div class="admin-seccion-header">
+                <div>
+                    <h2 id="titulo-sugerencias">Sugerencias de jugadores</h2>
+                    <p>Aprobá, editá o rechazá las preguntas propuestas por los jugadores.</p>
+                </div>
             </div>
-        </div>
 
-        <div class="admin-filtros">
-            <a href="/administracion/show?seccion=reportes&estado=pendientes"
-                class="{{#filtro_pendientes}}activo{{/filtro_pendientes}}">Pendientes ({{pendientes_reportes}})</a>
-            <a href="/administracion/show?seccion=reportes&estado=resueltos"
-                class="{{#filtro_resueltos}}activo{{/filtro_resueltos}}">Resueltos</a>
-            <a href="/administracion/show?seccion=reportes&estado=todos"
-                class="{{#filtro_todos}}activo{{/filtro_todos}}">Todos</a>
-        </div>
+            <div class="admin-filtros">
+                <a href="/administracion/show?seccion=sugerencias&estado=pendiente"
+                    class="{{#filtro_pendiente}}activo{{/filtro_pendiente}}">Pendientes ({{pendientes_sugerencias}})</a>
+                <a href="/administracion/show?seccion=sugerencias&estado=aprobada"
+                    class="{{#filtro_aprobada}}activo{{/filtro_aprobada}}">Aprobadas ({{aprobadas_sugerencias}})</a>
+                <a href="/administracion/show?seccion=sugerencias&estado=rechazada"
+                    class="{{#filtro_rechazada}}activo{{/filtro_rechazada}}">Rechazadas ({{rechazadas_sugerencias}})</a>
+                <a href="/administracion/show?seccion=sugerencias&estado=todas"
+                    class="{{#filtro_todas}}activo{{/filtro_todas}}">Todas</a>
+            </div>
 
-        {{#hay_reportes}}
-        <div class="admin-lista">
-            {{#reportes}}
-            <article class="admin-card">
-                <header>
-                    <span class="admin-estado admin-estado-{{estado}}">{{estado_texto}}</span>
-                    <span class="admin-card-meta">Reportada por <strong>{{reportante_nombre}}</strong> ·
-                        {{fecha}}</span>
-                </header>
+            {{#hay_sugerencias}}
+            <div class="admin-lista">
+                {{#sugerencias}}
+                <article class="admin-card">
+                    <header>
+                        <span class="admin-estado admin-estado-{{estado}}">{{estado_texto}}</span>
+                        <span class="admin-card-meta">Sugerida por <strong>{{usuario_nombre}}</strong> ·
+                            {{fecha}}</span>
+                    </header>
 
-                {{#tiene_pregunta}}
-                <h3>{{pregunta_descripcion}}</h3>
-                {{^pregunta_activa}}<p class="admin-nota">Esta pregunta está desactivada.</p>{{/pregunta_activa}}
-                {{/tiene_pregunta}}
-                {{^tiene_pregunta}}
-                <h3 class="admin-texto-eliminado">La pregunta fue eliminada del banco.</h3>
-                {{/tiene_pregunta}}
+                    <h3>{{descripcion}}</h3>
 
-                <p class="admin-meta"><strong>Motivo:</strong> {{motivo_texto}}</p>
-                {{#detalle}}<p class="admin-detalle"><strong>Detalle del jugador:</strong> {{detalle}}</p>{{/detalle}}
+                    <ul class="admin-opciones">
+                        <li class="{{#es_correcta_a}}correcta{{/es_correcta_a}}">
+                            <b>A.</b> {{opcion_a}}{{#es_correcta_a}} <span
+                                class="admin-tag-correcta">Correcta</span>{{/es_correcta_a}}
+                        </li>
+                        <li class="{{#es_correcta_b}}correcta{{/es_correcta_b}}">
+                            <b>B.</b> {{opcion_b}}{{#es_correcta_b}} <span
+                                class="admin-tag-correcta">Correcta</span>{{/es_correcta_b}}
+                        </li>
+                        <li class="{{#es_correcta_c}}correcta{{/es_correcta_c}}">
+                            <b>C.</b> {{opcion_c}}{{#es_correcta_c}} <span
+                                class="admin-tag-correcta">Correcta</span>{{/es_correcta_c}}
+                        </li>
+                        <li class="{{#es_correcta_d}}correcta{{/es_correcta_d}}">
+                            <b>D.</b> {{opcion_d}}{{#es_correcta_d}} <span
+                                class="admin-tag-correcta">Correcta</span>{{/es_correcta_d}}
+                        </li>
+                    </ul>
 
-                {{#estado_pendiente}}
-                <div class="admin-acciones">
+                    <p class="admin-meta">Categoría: <strong>{{categoria}}</strong></p>
+
+                    {{#estado_pendiente}}
+                    <div class="admin-acciones">
+                        <form method="post" action="/administracion/aprobarSugerencia"
+                            data-confirm="¿Aprobar esta sugerencia y agregarla al juego?">
+                            <input type="hidden" name="id" value="{{id}}">
+                            <button type="submit" class="admin-btn admin-btn-ok">Aprobar</button>
+                        </form>
+
+                        <a href="/administracion/sugerenciaForm?id={{id}}" class="admin-btn admin-btn-editar">
+                            Editar y aprobar
+                        </a>
+
+                        <details class="admin-rechazo">
+                            <summary class="admin-btn admin-btn-peligro">Rechazar</summary>
+                            <form method="post" action="/administracion/rechazarSugerencia">
+                                <input type="hidden" name="id" value="{{id}}">
+                                <label for="motivo-sugerencia-{{id}}">Motivo del rechazo (obligatorio)</label>
+                                <textarea id="motivo-sugerencia-{{id}}" name="motivo" required
+                                    placeholder="Contale al jugador por qué no se aprueba su sugerencia."></textarea>
+                                <button type="submit" class="admin-btn admin-btn-peligro">Confirmar rechazo</button>
+                            </form>
+                        </details>
+                    </div>
+                    {{/estado_pendiente}}
+
+                    {{#estado_rechazada}}
+                    <p class="admin-resolucion"><strong>Motivo del rechazo:</strong> {{motivo_rechazo}}</p>
+                    {{/estado_rechazada}}
+
+                    {{#revisado_info}}<p class="admin-resolucion">{{revisado_info}}</p>{{/revisado_info}}
+                </article>
+                {{/sugerencias}}
+            </div>
+
+            {{#hay_paginacion}}
+            <nav class="admin-paginacion" aria-label="Paginación de sugerencias">
+                <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+                <div class="admin-paginacion-lista">
+                    {{#paginas}}
+                    <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                    {{/paginas}}
+                </div>
+                {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+                {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+            </nav>
+            {{/hay_paginacion}}
+            {{/hay_sugerencias}}
+            {{^hay_sugerencias}}
+            <p class="admin-vacio">No hay sugerencias en este estado.</p>
+            {{/hay_sugerencias}}
+        </section>
+        {{/es_seccion_sugerencias}}
+
+        {{#es_seccion_reportes}}
+        <section class="admin-seccion" aria-labelledby="titulo-reportes">
+            <div class="admin-seccion-header">
+                <div>
+                    <h2 id="titulo-reportes">Reportes de preguntas</h2>
+                    <p>Los jugadores reportan preguntas al terminar una partida. Resolvé cada reporte editando,
+                        desactivando
+                        o eliminando la pregunta, o cerralo sin cambios.</p>
+                </div>
+            </div>
+
+            <div class="admin-filtros">
+                <a href="/administracion/show?seccion=reportes&estado=pendientes"
+                    class="{{#filtro_pendientes}}activo{{/filtro_pendientes}}">Pendientes ({{pendientes_reportes}})</a>
+                <a href="/administracion/show?seccion=reportes&estado=resueltos"
+                    class="{{#filtro_resueltos}}activo{{/filtro_resueltos}}">Resueltos</a>
+                <a href="/administracion/show?seccion=reportes&estado=todos"
+                    class="{{#filtro_todos}}activo{{/filtro_todos}}">Todos</a>
+            </div>
+
+            {{#hay_reportes}}
+            <div class="admin-lista">
+                {{#reportes}}
+                <article class="admin-card">
+                    <header>
+                        <span class="admin-estado admin-estado-{{estado}}">{{estado_texto}}</span>
+                        <span class="admin-card-meta">Reportada por <strong>{{reportante_nombre}}</strong> ·
+                            {{fecha}}</span>
+                    </header>
+
                     {{#tiene_pregunta}}
-                    <a href="/administracion/preguntaForm?modo=editar&id={{pregunta_id}}&reporte_id={{id}}"
-                        class="admin-btn admin-btn-editar">Editar pregunta</a>
-
-                    <form method="post" action="/administracion/resolverReporte"
-                        data-confirm="¿Desactivar la pregunta? Dejará de aparecer en el juego, pero no se borra.">
-                        <input type="hidden" name="id" value="{{id}}">
-                        <input type="hidden" name="accion" value="desactivar">
-                        <button type="submit" class="admin-btn admin-btn-warn">Desactivar pregunta</button>
-                    </form>
-
-                    <form method="post" action="/administracion/resolverReporte"
-                        data-confirm="¿Eliminar la pregunta definitivamente? Se perderán sus respuestas y su historial. Esta acción no se puede deshacer.">
-                        <input type="hidden" name="id" value="{{id}}">
-                        <input type="hidden" name="accion" value="eliminar">
-                        <button type="submit" class="admin-btn admin-btn-peligro">Eliminar pregunta</button>
-                    </form>
+                    <h3>{{pregunta_descripcion}}</h3>
+                    {{^pregunta_activa}}<p class="admin-nota">Esta pregunta está desactivada.</p>{{/pregunta_activa}}
+                    {{/tiene_pregunta}}
+                    {{^tiene_pregunta}}
+                    <h3 class="admin-texto-eliminado">La pregunta fue eliminada del banco.</h3>
                     {{/tiene_pregunta}}
 
-                    <form method="post" action="/administracion/resolverReporte"
-                        data-confirm="¿Cerrar el reporte sin modificar la pregunta?">
-                        <input type="hidden" name="id" value="{{id}}">
-                        <input type="hidden" name="accion" value="cerrar">
-                        <button type="submit" class="admin-btn admin-btn-neutro">Cerrar reporte</button>
-                    </form>
+                    <p class="admin-meta"><strong>Motivo:</strong> {{motivo_texto}}</p>
+                    {{#detalle}}<p class="admin-detalle"><strong>Detalle del jugador:</strong> {{detalle}}</p>
+                    {{/detalle}}
+
+                    {{#estado_pendiente}}
+                    <div class="admin-acciones">
+                        {{#tiene_pregunta}}
+                        <a href="/administracion/preguntaForm?modo=editar&id={{pregunta_id}}&reporte_id={{id}}"
+                            class="admin-btn admin-btn-editar">Editar pregunta</a>
+
+                        <form method="post" action="/administracion/resolverReporte"
+                            data-confirm="¿Desactivar la pregunta? Dejará de aparecer en el juego, pero no se borra.">
+                            <input type="hidden" name="id" value="{{id}}">
+                            <input type="hidden" name="accion" value="desactivar">
+                            <button type="submit" class="admin-btn admin-btn-warn">Desactivar pregunta</button>
+                        </form>
+
+                        <form method="post" action="/administracion/resolverReporte"
+                            data-confirm="¿Eliminar la pregunta definitivamente? Se perderán sus respuestas y su historial. Esta acción no se puede deshacer.">
+                            <input type="hidden" name="id" value="{{id}}">
+                            <input type="hidden" name="accion" value="eliminar">
+                            <button type="submit" class="admin-btn admin-btn-peligro">Eliminar pregunta</button>
+                        </form>
+                        {{/tiene_pregunta}}
+
+                        <form method="post" action="/administracion/resolverReporte"
+                            data-confirm="¿Cerrar el reporte sin modificar la pregunta?">
+                            <input type="hidden" name="id" value="{{id}}">
+                            <input type="hidden" name="accion" value="cerrar">
+                            <button type="submit" class="admin-btn admin-btn-neutro">Cerrar reporte</button>
+                        </form>
+                    </div>
+                    {{/estado_pendiente}}
+
+                    {{#resolucion_info}}<p class="admin-resolucion">{{resolucion_info}}</p>{{/resolucion_info}}
+                </article>
+                {{/reportes}}
+            </div>
+
+            {{#hay_paginacion}}
+            <nav class="admin-paginacion" aria-label="Paginación de reportes">
+                <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+                <div class="admin-paginacion-lista">
+                    {{#paginas}}
+                    <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                    {{/paginas}}
                 </div>
-                {{/estado_pendiente}}
+                {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+                {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+            </nav>
+            {{/hay_paginacion}}
+            {{/hay_reportes}}
+            {{^hay_reportes}}
+            <p class="admin-vacio">No hay reportes en este estado.</p>
+            {{/hay_reportes}}
+        </section>
+        {{/es_seccion_reportes}}
 
-                {{#resolucion_info}}<p class="admin-resolucion">{{resolucion_info}}</p>{{/resolucion_info}}
-            </article>
-            {{/reportes}}
-        </div>
-
-        {{#hay_paginacion}}
-        <nav class="admin-paginacion" aria-label="Paginación de reportes">
-            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
-            <div class="admin-paginacion-lista">
-                {{#paginas}}
-                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
-                {{/paginas}}
+        {{#es_seccion_preguntas}}
+        <section class="admin-seccion" aria-labelledby="titulo-preguntas">
+            <div class="admin-seccion-header admin-seccion-header-fila">
+                <div>
+                    <h2 id="titulo-preguntas">Gestionar preguntas</h2>
+                    <p>{{total_preguntas}} preguntas en total · {{total_preguntas_activas}} activas en el juego.</p>
+                </div>
+                <a href="/administracion/preguntaForm?modo=crear" class="admin-btn admin-btn-primario">+ Agregar
+                    pregunta</a>
             </div>
-            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
-            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
-        </nav>
-        {{/hay_paginacion}}
-        {{/hay_reportes}}
-        {{^hay_reportes}}
-        <p class="admin-vacio">No hay reportes en este estado.</p>
-        {{/hay_reportes}}
-    </section>
-    {{/es_seccion_reportes}}
 
-    {{#es_seccion_preguntas}}
-    <section class="admin-seccion" aria-labelledby="titulo-preguntas">
-        <div class="admin-seccion-header admin-seccion-header-fila">
-            <div>
-                <h2 id="titulo-preguntas">Gestionar preguntas</h2>
-                <p>{{total_preguntas}} preguntas en total · {{total_preguntas_activas}} activas en el juego.</p>
-            </div>
-            <a href="/administracion/preguntaForm?modo=crear" class="admin-btn admin-btn-primario">+ Agregar
-                pregunta</a>
-        </div>
-
-        <form class="admin-filtros" method="get" action="/administracion/show">
-            <input type="hidden" name="seccion" value="preguntas">
-            <label for="filtro-categoria">Filtrar por categoría:</label>
-            <select id="filtro-categoria" name="categoria_id">
-                <option value="0">Todas</option>
-                {{#categorias}}
-                <option value="{{id}}" {{#filtro_activo}}selected{{/filtro_activo}}>{{nombre}}</option>
-                {{/categorias}}
-            </select>
-            <button type="submit" class="admin-btn-mini">Filtrar</button>
-        </form>
-
-        {{#hay_preguntas}}
-        <div class="admin-tabla-wrap">
-            <table class="admin-tabla">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Pregunta</th>
-                        <th>Categoría</th>
-                        <th>Estado</th>
-                        <th>Origen</th>
-                        <th>Creada por</th>
-                        <th>Fecha</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#preguntas}}
-                    <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
-                        <td>{{id}}</td>
-                        <td class="admin-celda-pregunta" title="{{descripcion}}">{{descripcion_corta}}</td>
-                        <td>
-                            <a href="/administracion/show?seccion=preguntas&categoria_id={{categoria_id}}"
-                                title="Ver solo preguntas de esta categoría">{{categoria}}</a>
-                        </td>
-                        <td>
-                            <span
-                                class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
-                                {{estado_texto}}
-                            </span>
-                        </td>
-                        <td>{{origen_texto}}</td>
-                        <td>{{creador}}</td>
-                        <td>{{fecha}}</td>
-                        <td>
-                            <div class="admin-acciones-tabla">
-                                <a href="/administracion/preguntaForm?modo=editar&id={{id}}"
-                                    class="admin-btn-mini">Editar</a>
-
-                                <form method="post" action="/administracion/cambiarEstadoPregunta">
-                                    <input type="hidden" name="id" value="{{id}}">
-                                    <input type="hidden" name="activa"
-                                        value="{{#es_activa}}0{{/es_activa}}{{^es_activa}}1{{/es_activa}}">
-                                    <button type="submit" class="admin-btn-mini">
-                                        {{#es_activa}}Desactivar{{/es_activa}}{{^es_activa}}Activar{{/es_activa}}
-                                    </button>
-                                </form>
-
-                                <form method="post" action="/administracion/eliminarPregunta"
-                                    data-confirm="¿Eliminar definitivamente la pregunta #{{id}}? Esta acción no se puede deshacer.">
-                                    <input type="hidden" name="id" value="{{id}}">
-                                    <button type="submit"
-                                        class="admin-btn-mini admin-btn-mini-peligro">Eliminar</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    {{/preguntas}}
-                </tbody>
-            </table>
-        </div>
-
-        {{#hay_paginacion}}
-        <nav class="admin-paginacion" aria-label="Paginación de preguntas">
-            <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
-            <div class="admin-paginacion-lista">
-                {{#paginas}}
-                <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
-                {{/paginas}}
-            </div>
-            {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
-            {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
-        </nav>
-        {{/hay_paginacion}}
-        {{/hay_preguntas}}
-        {{^hay_preguntas}}
-        <p class="admin-vacio">Todavía no hay preguntas en el banco.</p>
-        {{/hay_preguntas}}
-    </section>
-    {{/es_seccion_preguntas}}
-
-    {{#es_seccion_categorias}}
-    <section class="admin-seccion" aria-labelledby="titulo-categorias">
-        <div class="admin-seccion-header admin-seccion-header-fila">
-            <div>
-                <h2 id="titulo-categorias">Categorías</h2>
-                <p>{{total_categorias}} categorías · {{total_categorias_activas}} activas. Debe haber al menos
-                    {{minimo_categorias}} activas en todo momento.</p>
-            </div>
-        </div>
-
-        <form class="admin-form-categoria" method="post" action="/administracion/crearCategoria">
-            <label for="nueva-categoria">Nombre</label>
-            <input id="nueva-categoria" name="nombre" maxlength="50" required placeholder="Nueva categoría">
-
-            <label for="nuevo-color">Color</label>
-            <input id="nuevo-color" name="color" type="color" value="#3498db" required>
-
-            <button type="submit" class="admin-btn admin-btn-primario">+ Agregar categoría</button>
-        </form>
-
-        {{#hay_categorias}}
-        <div class="admin-tabla-wrap">
-            <table class="admin-tabla">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Color</th>
-                        <th>Nombre</th>
-                        <th>Preguntas</th>
-                        <th>Activas</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <form class="admin-filtros" method="get" action="/administracion/show">
+                <input type="hidden" name="seccion" value="preguntas">
+                <label for="filtro-categoria">Filtrar por categoría:</label>
+                <select id="filtro-categoria" name="categoria_id">
+                    <option value="0">Todas</option>
                     {{#categorias}}
-                    <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
-                        <td>{{id}}</td>
-                        <td><span class="admin-muestra-color" style="background: {{color}}"
-                                aria-label="Color {{color}}"></span></td>
-                        <td>{{nombre}}</td>
-                        <td><a href="/administracion/show?seccion=preguntas&categoria_id={{id}}">{{total_preguntas}}</a>
-                        </td>
-                        <td>{{preguntas_activas}}</td>
-                        <td>
-                            <span
-                                class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
-                                {{estado_texto}}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="admin-acciones-tabla">
-                                <details class="admin-rechazo">
-                                    <summary class="admin-btn-mini">Editar</summary>
-                                    <form method="post" action="/administracion/guardarCategoria">
-                                        <input type="hidden" name="id" value="{{id}}">
-                                        <label for="nombre-categoria-{{id}}">Nombre</label>
-                                        <input id="nombre-categoria-{{id}}" name="nombre" value="{{nombre}}"
-                                            maxlength="50" required>
-                                        <label for="color-categoria-{{id}}">Color</label>
-                                        <input id="color-categoria-{{id}}" name="color" type="color"
-                                            value="{{color}}" required>
-                                        <button type="submit" class="admin-btn-mini">Guardar</button>
-                                    </form>
-                                </details>
-
-                                {{#es_activa}}
-                                {{#puede_desactivar}}
-                                <form method="post" action="/administracion/desactivarCategoria">
-                                    <input type="hidden" name="id" value="{{id}}">
-                                    <button type="submit" class="admin-btn-mini">Desactivar</button>
-                                </form>
-                                {{/puede_desactivar}}
-                                {{/es_activa}}
-
-                                {{^es_activa}}
-                                {{#puede_activar}}
-                                <form method="post" action="/administracion/activarCategoria">
-                                    <input type="hidden" name="id" value="{{id}}">
-                                    <button type="submit" class="admin-btn-mini">Activar</button>
-                                </form>
-                                {{/puede_activar}}
-                                {{^puede_activar}}
-                                <span class="admin-card-meta">Necesita una pregunta activa</span>
-                                {{/puede_activar}}
-                                {{/es_activa}}
-                            </div>
-                        </td>
-                    </tr>
+                    <option value="{{id}}" {{#filtro_activo}}selected{{/filtro_activo}}>{{nombre}}</option>
                     {{/categorias}}
-                </tbody>
-            </table>
-        </div>
-        {{/hay_categorias}}
-        {{^hay_categorias}}
-        <p class="admin-vacio">Todavía no hay categorías cargadas.</p>
-        {{/hay_categorias}}
-    </section>
-    {{/es_seccion_categorias}}
+                </select>
+                <button type="submit" class="admin-btn-mini">Filtrar</button>
+            </form>
+
+            {{#hay_preguntas}}
+            <div class="admin-tabla-wrap">
+                <table class="admin-tabla">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Pregunta</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                            <th>Origen</th>
+                            <th>Creada por</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#preguntas}}
+                        <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
+                            <td>{{id}}</td>
+                            <td class="admin-celda-pregunta" title="{{descripcion}}">{{descripcion_corta}}</td>
+                            <td>
+                                <a href="/administracion/show?seccion=preguntas&categoria_id={{categoria_id}}"
+                                    title="Ver solo preguntas de esta categoría">{{categoria}}</a>
+                            </td>
+                            <td>
+                                <span
+                                    class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
+                                    {{estado_texto}}
+                                </span>
+                            </td>
+                            <td>{{origen_texto}}</td>
+                            <td>{{creador}}</td>
+                            <td>{{fecha}}</td>
+                            <td>
+                                <div class="admin-acciones-tabla">
+                                    <a href="/administracion/preguntaForm?modo=editar&id={{id}}"
+                                        class="admin-btn-mini">Editar</a>
+
+                                    <form method="post" action="/administracion/cambiarEstadoPregunta">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <input type="hidden" name="activa"
+                                            value="{{#es_activa}}0{{/es_activa}}{{^es_activa}}1{{/es_activa}}">
+                                        <button type="submit" class="admin-btn-mini">
+                                            {{#es_activa}}Desactivar{{/es_activa}}{{^es_activa}}Activar{{/es_activa}}
+                                        </button>
+                                    </form>
+
+                                    <form method="post" action="/administracion/eliminarPregunta"
+                                        data-confirm="¿Eliminar definitivamente la pregunta #{{id}}? Esta acción no se puede deshacer.">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <button type="submit"
+                                            class="admin-btn-mini admin-btn-mini-peligro">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {{/preguntas}}
+                    </tbody>
+                </table>
+            </div>
+
+            {{#hay_paginacion}}
+            <nav class="admin-paginacion" aria-label="Paginación de preguntas">
+                <p class="admin-paginacion-info">Página {{pagina_actual}} de {{total_paginas}}</p>
+                <div class="admin-paginacion-lista">
+                    {{#paginas}}
+                    <a href="{{url}}" class="admin-pagina{{#activa}} admin-pagina-activa{{/activa}}">{{numero}}</a>
+                    {{/paginas}}
+                </div>
+                {{#hay_anterior}}<a href="{{url_anterior}}" class="admin-pagina-btn">← Anterior</a>{{/hay_anterior}}
+                {{#hay_siguiente}}<a href="{{url_siguiente}}" class="admin-pagina-btn">Siguiente →</a>{{/hay_siguiente}}
+            </nav>
+            {{/hay_paginacion}}
+            {{/hay_preguntas}}
+            {{^hay_preguntas}}
+            <p class="admin-vacio">Todavía no hay preguntas en el banco.</p>
+            {{/hay_preguntas}}
+        </section>
+        {{/es_seccion_preguntas}}
+
+        {{#es_seccion_categorias}}
+        <section class="admin-seccion" aria-labelledby="titulo-categorias">
+            <div class="admin-seccion-header admin-seccion-header-fila">
+                <div>
+                    <h2 id="titulo-categorias">Categorías</h2>
+                    <p>{{total_categorias}} categorías · {{total_categorias_activas}} activas. Debe haber al menos
+                        {{minimo_categorias}} activas en todo momento.</p>
+                </div>
+            </div>
+
+            <form class="admin-form-categoria" method="post" action="/administracion/crearCategoria">
+                <label for="nueva-categoria">Nombre</label>
+                <input id="nueva-categoria" name="nombre" maxlength="50" required placeholder="Nueva categoría">
+
+                <label for="nuevo-color">Color</label>
+                <input id="nuevo-color" name="color" type="color" value="#3498db" required>
+
+                <button type="submit" class="admin-btn admin-btn-primario">+ Agregar categoría</button>
+            </form>
+
+            {{#hay_categorias}}
+            <div class="admin-tabla-wrap">
+                <table class="admin-tabla">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Color</th>
+                            <th>Nombre</th>
+                            <th>Preguntas</th>
+                            <th>Activas</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#categorias}}
+                        <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
+                            <td>{{id}}</td>
+                            <td><span class="admin-muestra-color" style="background: {{color}}"
+                                    aria-label="Color {{color}}"></span></td>
+                            <td>{{nombre}}</td>
+                            <td><a
+                                    href="/administracion/show?seccion=preguntas&categoria_id={{id}}">{{total_preguntas}}</a>
+                            </td>
+                            <td>{{preguntas_activas}}</td>
+                            <td>
+                                <span
+                                    class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
+                                    {{estado_texto}}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="admin-acciones-tabla">
+                                    <details class="admin-rechazo">
+                                        <summary class="admin-btn-mini">Editar</summary>
+                                        <form method="post" action="/administracion/guardarCategoria">
+                                            <input type="hidden" name="id" value="{{id}}">
+                                            <label for="nombre-categoria-{{id}}">Nombre</label>
+                                            <input id="nombre-categoria-{{id}}" name="nombre" value="{{nombre}}"
+                                                maxlength="50" required>
+                                            <label for="color-categoria-{{id}}">Color</label>
+                                            <input id="color-categoria-{{id}}" name="color" type="color"
+                                                value="{{color}}" required>
+                                            <button type="submit" class="admin-btn-mini">Guardar</button>
+                                        </form>
+                                    </details>
+
+                                    {{#es_activa}}
+                                    {{#puede_desactivar}}
+                                    <form method="post" action="/administracion/desactivarCategoria">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <button type="submit" class="admin-btn-mini">Desactivar</button>
+                                    </form>
+                                    {{/puede_desactivar}}
+                                    {{/es_activa}}
+
+                                    {{^es_activa}}
+                                    {{#puede_activar}}
+                                    <form method="post" action="/administracion/activarCategoria">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <button type="submit" class="admin-btn-mini">Activar</button>
+                                    </form>
+                                    {{/puede_activar}}
+                                    {{^puede_activar}}
+                                    <span class="admin-card-meta">Necesita una pregunta activa</span>
+                                    {{/puede_activar}}
+                                    {{/es_activa}}
+                                </div>
+                            </td>
+                        </tr>
+                        {{/categorias}}
+                    </tbody>
+                </table>
+            </div>
+            {{/hay_categorias}}
+            {{^hay_categorias}}
+            <p class="admin-vacio">Todavía no hay categorías cargadas.</p>
+            {{/hay_categorias}}
+        </section>
+        {{/es_seccion_categorias}}
     </main>
 </div>
 

@@ -80,10 +80,7 @@ class GeocodingService
                 $key = trim((string) $cfg['google_maps_api_key']);
             }
         }
-        if ($key === '') {
-            // Fallback a la clave embebida en el cliente (solo para no romper entornos sin config)
-            $key = 'AIzaSyBchKh_N1E7t_yCvK6Cu3pUogZS-EATvTs';
-        }
+        // Sin clave configurada no se geocodifica (evita exponer secretos en el repositorio).
         return $key;
     }
 

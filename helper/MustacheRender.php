@@ -33,6 +33,13 @@ class MustacheRender
     {
         $rol = $_SESSION['rol'] ?? null;
 
+        if (!isset($data['google_maps_api_key'])) {
+            $cfg = @parse_ini_file(dirname(__DIR__) . '/config/config.ini');
+            $data['google_maps_api_key'] = (is_array($cfg) && !empty($cfg['google_maps_api_key']))
+                ? trim((string) $cfg['google_maps_api_key'])
+                : '';
+        }
+
         $data['logueado'] = isset($_SESSION['usuario_id']);
         $data['rol'] = $rol;
         $data['esJugador'] = $rol === 'jugador';

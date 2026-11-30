@@ -19,30 +19,30 @@
     </form>
 
     {{#hay_ranking}}
-        <div class="ranking-tableBox">
-            <table class="ranking-table">
-                <thead>
+    <div class="ranking-tableBox">
+        <table class="ranking-table">
+            <thead>
                 <tr>
                     <th scope="col">Posición</th>
                     <th>Jugador</th>
                     <th>Puntaje</th>
                 </tr>
-                </thead>
-                <tbody>
+            </thead>
+            <tbody>
                 {{#ranking}}
-                    <tr {{#es_usuario_actual}}class="usuario-actual"{{/es_usuario_actual}}
-                    {{^es_usuario_actual}}class="otroUsuario"{{/es_usuario_actual}}>
-                        <td>{{posicion}}</td>
-                        <td><a href="{{perfilDelUsuario}}">{{usuario}}</a></td>
-                        <td>{{puntaje}}</td>
-                    </tr>
+                <tr {{#es_usuario_actual}}class="usuario-actual" {{/es_usuario_actual}}
+                    {{^es_usuario_actual}}class="otroUsuario" {{/es_usuario_actual}}>
+                    <td>{{posicion}}</td>
+                    <td><a href="{{perfilDelUsuario}}">{{usuario}}</a></td>
+                    <td>{{puntaje}}</td>
+                </tr>
                 {{/ranking}}
-                </tbody>
-            </table>
-        </div>
+            </tbody>
+        </table>
+    </div>
     {{/hay_ranking}}
 
     {{^hay_ranking}}
-        <p class="ranking-empty">Todavía no hay jugadores en el ranking.</p>
+    <p class="ranking-empty">Todavía no hay jugadores en el ranking.</p>
     {{/hay_ranking}}
 </main>

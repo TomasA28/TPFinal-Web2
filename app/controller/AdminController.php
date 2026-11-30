@@ -64,7 +64,7 @@ class AdminController
 
     private function armarPeriodos($actual, $ruta)
     {
-        $nombres = ['dia' => 'Día', 'semana' => 'Semana', 'mes' => 'Mes', 'anio' => 'Año'];
+        $nombres = ['dia' => 'Día', 'semana' => 'Semana', 'mes' => 'Mes', 'anio' => 'Año', 'siempre' => 'Siempre'];
         $out = [];
         foreach ($nombres as $valor => $nombre) {
             $out[] = [

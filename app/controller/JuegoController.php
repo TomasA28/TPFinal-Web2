@@ -115,21 +115,18 @@ class JuegoController
             unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
         }
 
-        $categoriaId = (int) Request::post('categoria_id');
-        $categoria = null;
-        foreach ($this->categorias->listarActivas() as $candidata) {
-            if ((int) $candidata['id'] === $categoriaId) {
-                $categoria = $candidata;
-                break;
-            }
-        }
-
-        if ($categoria === null) {
+        // El sorteo de la categoría se hace del lado del servidor para evitar
+        // manipulaciones del cliente (anti-cheat). La ruleta del cliente es solo visual.
+        $categoriasActivas = $this->categorias->listarActivas();
+        if (empty($categoriasActivas)) {
             $this->renderizarRuleta([
-                'error' => 'Seleccioná una categoría válida para continuar.',
+                'error' => 'No hay categorías activas disponibles.',
             ]);
             return;
         }
+
+        $categoria = $categoriasActivas[array_rand($categoriasActivas)];
+        $categoriaId = (int) $categoria['id'];
 
         $_SESSION['partida_ruleta_en_curso'] = true;
         $pregunta = $this->juegoModel->getPreguntaAleatoria(

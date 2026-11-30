@@ -7,10 +7,11 @@ class AdminModel
     private $database;
 
     private const PERIODOS = [
-        'dia'    => '1 DAY',
-        'semana' => '7 DAY',
-        'mes'    => '1 MONTH',
-        'anio'   => '1 YEAR',
+        'dia'     => '1 DAY',
+        'semana'  => '7 DAY',
+        'mes'     => '1 MONTH',
+        'anio'    => '1 YEAR',
+        'siempre' => '1000 YEAR',
     ];
 
     private const SEXOS = [1 => 'Masculino', 2 => 'Femenino', 3 => 'Prefiero no cargarlo'];

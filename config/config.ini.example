@@ -1,0 +1,17 @@
+; Copiar este archivo a config.ini y completar los valores (config.ini está gitignored)
+db_host = localhost
+db_user = root
+db_pass =
+db_name = my_web
+
+; Google Maps API Key (restringir por HTTP referrer en la consola de Google Cloud)
+google_maps_api_key =
+
+; SMTP
+smtp_host = sandbox.smtp.mailtrap.io
+smtp_port = 2525
+smtp_user =
+smtp_pass =
+smtp_secure = tls
+smtp_from = no-reply@trivianight.com
+smtp_from_name = Trivia Night

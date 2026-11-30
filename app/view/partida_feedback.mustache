@@ -1,24 +1,26 @@
 <div class="w3-content" style="max-width:600px">
-    <div class="panel-partida feedback {{#tiempo_agotado}}es-tiempo{{/tiempo_agotado}}{{^tiempo_agotado}}{{#humano_acierta}}es-ok{{/humano_acierta}}{{^humano_acierta}}es-mal{{/humano_acierta}}{{/tiempo_agotado}}">
+    <div
+        class="panel-partida feedback {{#tiempo_agotado}}es-tiempo{{/tiempo_agotado}}{{^tiempo_agotado}}{{#humano_acierta}}es-ok{{/humano_acierta}}{{^humano_acierta}}es-mal{{/humano_acierta}}{{/tiempo_agotado}}">
 
         {{#tiempo_agotado}}
-            <h2 class="titulo">⏱️ Se acabó el tiempo</h2>
-            <p>La correcta era la <span class="letra-correcta">{{letra_correcta}}</span></p>
+        <h2 class="titulo">⏱️ Se acabó el tiempo</h2>
+        <p>La correcta era la <span class="letra-correcta">{{letra_correcta}}</span></p>
         {{/tiempo_agotado}}
 
         {{^tiempo_agotado}}
-            {{#trampita_usada}}
-                <h2 class="titulo">🪄 ¡Trampita!</h2>
-                <p>La correcta era la <span class="letra-correcta">{{letra_correcta}}</span></p>
-            {{/trampita_usada}}
+        {{#trampita_usada}}
+        <h2 class="titulo">🪄 ¡Trampita!</h2>
+        <p>La correcta era la <span class="letra-correcta">{{letra_correcta}}</span></p>
+        {{/trampita_usada}}
 
-            {{^trampita_usada}}
-                {{#humano_acierta}}<h2 class="titulo">✅ ¡Correcto!</h2>{{/humano_acierta}}
-                {{^humano_acierta}}
-                    <h2 class="titulo">❌ Incorrecto</h2>
-                    <p>Elegiste la <b>{{letra_humano}}</b>. La correcta era la <span class="letra-correcta">{{letra_correcta}}</span></p>
-                {{/humano_acierta}}
-            {{/trampita_usada}}
+        {{^trampita_usada}}
+        {{#humano_acierta}}<h2 class="titulo">✅ ¡Correcto!</h2>{{/humano_acierta}}
+        {{^humano_acierta}}
+        <h2 class="titulo">❌ Incorrecto</h2>
+        <p>Elegiste la <b>{{letra_humano}}</b>. La correcta era la <span
+                class="letra-correcta">{{letra_correcta}}</span></p>
+        {{/humano_acierta}}
+        {{/trampita_usada}}
         {{/tiempo_agotado}}
 
         <p id="bot-pensando" class="bot-pensando">

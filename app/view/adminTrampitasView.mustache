@@ -6,7 +6,7 @@
 
     <div class="admin-filtros no-print">
         {{#periodos}}
-            <a href="{{url}}" class="{{#activo}}activo{{/activo}}">{{nombre}}</a>
+        <a href="{{url}}" class="{{#activo}}activo{{/activo}}">{{nombre}}</a>
         {{/periodos}}
         <button type="button" onclick="window.print()">🖨️ Imprimir</button>
     </div>
@@ -23,12 +23,26 @@
     <h2>Balance acumulado por usuario</h2>
     <div class="admin-tabla-wrap">
         <table class="admin-tabla">
-            <thead><tr><th>Usuario</th><th>Compradas</th><th>Usadas</th><th>Saldo</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Compradas</th>
+                    <th>Usadas</th>
+                    <th>Saldo</th>
+                </tr>
+            </thead>
             <tbody>
-            {{#balance}}
-                <tr><td>{{usuario}}</td><td>{{compradas}}</td><td>{{usadas}}</td><td>{{saldo}}</td></tr>
-            {{/balance}}
-            {{^balance}}<tr><td colspan="4">Todavía no hay movimientos.</td></tr>{{/balance}}
+                {{#balance}}
+                <tr>
+                    <td>{{usuario}}</td>
+                    <td>{{compradas}}</td>
+                    <td>{{usadas}}</td>
+                    <td>{{saldo}}</td>
+                </tr>
+                {{/balance}}
+                {{^balance}}<tr>
+                    <td colspan="4">Todavía no hay movimientos.</td>
+                </tr>{{/balance}}
             </tbody>
         </table>
     </div>

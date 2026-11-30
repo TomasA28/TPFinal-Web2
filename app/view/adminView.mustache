@@ -2,12 +2,13 @@
 
 <main class="admin-page">
     <a href="/lobby/show" class="backButton"><span aria-hidden="true">←</span> Volver al lobby</a>
-    <h1>Panel de administración</h1>
-    <p>Período: <b>{{periodo}}</b> · <a href="/admin/trampitas?periodo={{periodo}}" class="no-print">Ver trampitas</a></p>
+    <h1>Métricas de la app</h1>
+    <p>Período: <b>{{periodo}}</b> · <a href="/admin/trampitas?periodo={{periodo}}" class="no-print">Ver trampitas</a>
+    </p>
 
     <div class="admin-filtros no-print">
         {{#periodos}}
-            <a href="{{url}}" class="{{#activo}}activo{{/activo}}">{{nombre}}</a>
+        <a href="{{url}}" class="{{#activo}}activo{{/activo}}">{{nombre}}</a>
         {{/periodos}}
         <button type="button" onclick="window.print()">🖨️ Imprimir</button>
     </div>
@@ -16,23 +17,40 @@
         <div class="admin-kpi"><strong>{{resumen.jugadores}}</strong>Jugadores activos en el período</div>
         <div class="admin-kpi"><strong>{{resumen.partidas}}</strong>Partidas jugadas</div>
         <div class="admin-kpi"><strong>{{resumen.preguntas}}</strong>Preguntas activas creadas en el período</div>
-        <div class="admin-kpi"><strong>{{resumen.preguntas_creadas}}</strong>Total de preguntas creadas en el período</div>
+        <div class="admin-kpi"><strong>{{resumen.preguntas_creadas}}</strong>Total de preguntas creadas en el período
+        </div>
         <div class="admin-kpi"><strong>{{resumen.usuarios_nuevos}}</strong>Usuarios nuevos</div>
     </section>
 
     <section class="admin-graficos no-print">
-        <div><h3>Usuarios por país</h3><canvas id="gPais"></canvas></div>
-        <div><h3>Usuarios por sexo</h3><canvas id="gSexo"></canvas></div>
-        <div><h3>Usuarios por grupo de edad</h3><canvas id="gEdad"></canvas></div>
+        <div>
+            <h3>Usuarios por país</h3><canvas id="gPais"></canvas>
+        </div>
+        <div>
+            <h3>Usuarios por sexo</h3><canvas id="gSexo"></canvas>
+        </div>
+        <div>
+            <h3>Usuarios por grupo de edad</h3><canvas id="gEdad"></canvas>
+        </div>
     </section>
 
     <h2>Usuarios por país</h2>
     <div class="admin-tabla-wrap">
         <table class="admin-tabla">
-            <thead><tr><th>País</th><th>Usuarios</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>País</th>
+                    <th>Usuarios</th>
+                </tr>
+            </thead>
             <tbody>
-            {{#porPais}}<tr><td>{{etiqueta}}</td><td>{{total}}</td></tr>{{/porPais}}
-            {{^porPais}}<tr><td colspan="2">Sin datos en el período.</td></tr>{{/porPais}}
+                {{#porPais}}<tr>
+                    <td>{{etiqueta}}</td>
+                    <td>{{total}}</td>
+                </tr>{{/porPais}}
+                {{^porPais}}<tr>
+                    <td colspan="2">Sin datos en el período.</td>
+                </tr>{{/porPais}}
             </tbody>
         </table>
     </div>
@@ -40,10 +58,20 @@
     <h2>Usuarios por sexo</h2>
     <div class="admin-tabla-wrap">
         <table class="admin-tabla">
-            <thead><tr><th>Sexo</th><th>Usuarios</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Sexo</th>
+                    <th>Usuarios</th>
+                </tr>
+            </thead>
             <tbody>
-            {{#porSexo}}<tr><td>{{etiqueta}}</td><td>{{total}}</td></tr>{{/porSexo}}
-            {{^porSexo}}<tr><td colspan="2">Sin datos en el período.</td></tr>{{/porSexo}}
+                {{#porSexo}}<tr>
+                    <td>{{etiqueta}}</td>
+                    <td>{{total}}</td>
+                </tr>{{/porSexo}}
+                {{^porSexo}}<tr>
+                    <td colspan="2">Sin datos en el período.</td>
+                </tr>{{/porSexo}}
             </tbody>
         </table>
     </div>
@@ -51,10 +79,20 @@
     <h2>Usuarios por grupo de edad</h2>
     <div class="admin-tabla-wrap">
         <table class="admin-tabla">
-            <thead><tr><th>Grupo</th><th>Usuarios</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Grupo</th>
+                    <th>Usuarios</th>
+                </tr>
+            </thead>
             <tbody>
-            {{#porEdad}}<tr><td>{{etiqueta}}</td><td>{{total}}</td></tr>{{/porEdad}}
-            {{^porEdad}}<tr><td colspan="2">Sin datos en el período.</td></tr>{{/porEdad}}
+                {{#porEdad}}<tr>
+                    <td>{{etiqueta}}</td>
+                    <td>{{total}}</td>
+                </tr>{{/porEdad}}
+                {{^porEdad}}<tr>
+                    <td colspan="2">Sin datos en el período.</td>
+                </tr>{{/porEdad}}
             </tbody>
         </table>
     </div>
@@ -62,12 +100,26 @@
     <h2>Porcentaje de aciertos por usuario</h2>
     <div class="admin-tabla-wrap">
         <table class="admin-tabla">
-            <thead><tr><th>Usuario</th><th>Respondidas</th><th>Correctas</th><th>% acierto</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Respondidas</th>
+                    <th>Correctas</th>
+                    <th>% acierto</th>
+                </tr>
+            </thead>
             <tbody>
-            {{#acierto}}
-                <tr><td>{{usuario}}</td><td>{{respondidas}}</td><td>{{correctas}}</td><td>{{porcentaje}}%</td></tr>
-            {{/acierto}}
-            {{^acierto}}<tr><td colspan="4">Sin respuestas en el período.</td></tr>{{/acierto}}
+                {{#acierto}}
+                <tr>
+                    <td>{{usuario}}</td>
+                    <td>{{respondidas}}</td>
+                    <td>{{correctas}}</td>
+                    <td>{{porcentaje}}%</td>
+                </tr>
+                {{/acierto}}
+                {{^acierto}}<tr>
+                    <td colspan="4">Sin respuestas en el período.</td>
+                </tr>{{/acierto}}
             </tbody>
         </table>
     </div>
@@ -85,8 +137,8 @@
                 options: { plugins: { legend: { display: tipo !== 'bar' } } }
             });
         }
-        grafico('gPais', 'bar', {{{paisLabels}}}, {{{paisValores}}});
-        grafico('gSexo', 'pie', {{{sexoLabels}}}, {{{sexoValores}}});
-        grafico('gEdad', 'pie', {{{edadLabels}}}, {{{edadValores}}});
-    })();
+        grafico('gPais', 'bar', {{{ paisLabels }}}, {{{ paisValores }}});
+    grafico('gSexo', 'pie', {{{ sexoLabels }}}, {{{ sexoValores }}});
+    grafico('gEdad', 'pie', {{{ edadLabels }}}, {{{ edadValores }}});
+    }) ();
 </script>

@@ -1,14 +1,15 @@
 <link rel="stylesheet" href="/public/css/juego.css">
-<button class="control-audio" type="button" data-audio-toggle aria-pressed="false" aria-label="Silenciar música" title="Silenciar música">🎵</button>
+<button class="control-audio" type="button" data-audio-toggle aria-pressed="false" aria-label="Silenciar música"
+    title="Silenciar música">🎵</button>
 <main class="w3-content juego-contenedor" data-safe-back="/juego/jugar">
     <section class="ruleta-tarjeta" aria-labelledby="ruleta-titulo">
         <h1 id="ruleta-titulo">Ruleta de categorías</h1>
         {{#aviso_modo}}<p class="ruleta-error" role="status">{{aviso_modo}}</p>{{/aviso_modo}}
         {{#error}}
-            <p class="ruleta-error" role="alert">{{error}}</p>
+        <p class="ruleta-error" role="alert">{{error}}</p>
         {{/error}}
         {{#sin_categorias}}
-            <p class="ruleta-error" role="alert">No hay categorías activas disponibles.</p>
+        <p class="ruleta-error" role="alert">No hay categorías activas disponibles.</p>
         {{/sin_categorias}}
 
         <form id="ruleta-form" action="/juego/procesarPregunta" method="POST">
@@ -21,12 +22,14 @@
 
             <ul class="ruleta-categorias" aria-label="Categorías posibles">
                 {{#categorias}}
-                <li class="ruleta-categoria" style="--cat: {{color}}" data-id="{{id}}" data-color="{{color}}">{{nombre}}</li>
+                <li class="ruleta-categoria" style="--cat: {{color}}" data-id="{{id}}" data-color="{{color}}">{{nombre}}
+                </li>
                 {{/categorias}}
             </ul>
 
             <input type="hidden" name="categoria_id" id="ruleta-categoria-elegida" value="{{categoria_inicial}}">
-            <button type="submit" class="ruleta-boton" id="ruleta-boton" {{#sin_categorias}}disabled{{/sin_categorias}}>Girar ruleta</button>
+            <button type="submit" class="ruleta-boton" id="ruleta-boton"
+                {{#sin_categorias}}disabled{{/sin_categorias}}>Girar ruleta</button>
             <p class="ruleta-resultado" id="ruleta-resultado" aria-live="polite"></p>
         </form>
     </section>
