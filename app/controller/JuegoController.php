@@ -8,25 +8,17 @@ class JuegoController
 {
     private const SEGUNDOS_POR_PREGUNTA = 30;
 
-    private $categorias = [
-        'historia' => 'Historia',
-        'cultura' => 'Cultura',
-        'deporte' => 'Deporte',
-        'arte' => 'Arte',
-        'ciencia' => 'Ciencia',
-    ];
-
     private $juegoModel;
     private $render;
-
     private $trampitasModel;
+    private $categorias;
 
-
-    public function __construct($juegoModel, $render, $trampitasModel)
+    public function __construct($juegoModel, $render, $trampitasModel, $categoriasModel)
     {
         $this->juegoModel = $juegoModel;
         $this->render = $render;
         $this->trampitasModel = $trampitasModel;
+        $this->categorias = $categoriasModel;
     }
     public function jugar()
     {
@@ -55,7 +47,7 @@ class JuegoController
 
         $avisoModo = $_SESSION['aviso_modo'] ?? null;
         unset($_SESSION['aviso_modo']);
-        $this->render->renderiza('ruletaView', ['aviso_modo' => $avisoModo]);
+        $this->renderizarRuleta(['aviso_modo' => $avisoModo]);
     }
 
     public function nuevaPartida()
@@ -123,24 +115,31 @@ class JuegoController
             unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
         }
 
-        $categoriaElegida = Request::post('categoria');
-        if (!\is_string($categoriaElegida) || !isset($this->categorias[$categoriaElegida])) {
-            $this->render->renderiza('ruletaView', [
+        $categoriaId = (int) Request::post('categoria_id');
+        $categoria = null;
+        foreach ($this->categorias->listarActivas() as $candidata) {
+            if ((int) $candidata['id'] === $categoriaId) {
+                $categoria = $candidata;
+                break;
+            }
+        }
+
+        if ($categoria === null) {
+            $this->renderizarRuleta([
                 'error' => 'Seleccioná una categoría válida para continuar.',
             ]);
             return;
         }
 
-        $categoria = $this->categorias[$categoriaElegida];
         $_SESSION['partida_ruleta_en_curso'] = true;
         $pregunta = $this->juegoModel->getPreguntaAleatoria(
-            $categoria,
+            $categoriaId,
             $_SESSION['usuario_id']
         );
         if ($pregunta === null) {
             $this->render->renderiza('juegoView', [
                 'sin_pregunta' => true,
-                'categoria_sin_preguntas' => $categoria,
+                'categoria_sin_preguntas' => $categoria['nombre'],
             ]);
             return;
         }
@@ -203,6 +202,7 @@ class JuegoController
 
         $preguntaId = (int) $resultado['pregunta_id'];
         $esCorrecta = (bool) $resultado['es_correcta'];
+        $tiempoAgotado = (bool) ($resultado['tiempo_agotado'] ?? false);
 
         unset($_SESSION['pregunta_activa_id'], $_SESSION['pregunta_activa_expira_en']);
 
@@ -248,12 +248,15 @@ class JuegoController
 
             $puntaje = $puntajeFinal;
             $urlRedireccion = '/lobby/show';
+            $iconoResultado = $tiempoAgotado ? '⏱' : '×';
+            $tituloResultado = $tiempoAgotado ? '¡Se acabó el tiempo!' : 'Respuesta Incorrecta!';
+            $mensajeResultado = $tiempoAgotado ? 'Tu puntaje final es:' : 'Hiciste un total de:';
             $data = [
                 'resultado_modal' => true,
                 'resultado_clase' => 'resultado-modal--incorrecta',
-                'resultado_icono' => '×',
-                'resultado_titulo' => 'Respuesta Incorrecta!',
-                'resultado_mensaje' => 'Hiciste un total de:',
+                'resultado_icono' => $iconoResultado,
+                'resultado_titulo' => $tituloResultado,
+                'resultado_mensaje' => $mensajeResultado,
                 'puntaje_resultado' => $puntajeFinal,
                 'resultado_sufijo' => ' puntos.',
                 'resultado_url' => $urlRedireccion,
@@ -269,6 +272,7 @@ class JuegoController
             $respuesta = [
                 'es_correcta' => (bool) $esCorrecta,
                 'url_redireccion' => $urlRedireccion,
+                'tiempo_agotado' => (bool) $tiempoAgotado,
             ];
             $respuesta[$esCorrecta ? 'puntaje_actual' : 'puntaje_final'] = $puntaje;
             $this->responderAjax($respuesta);
@@ -312,12 +316,13 @@ class JuegoController
     private function renderizarPregunta($pregunta, $expiraEn)
     {
         $usuarioId = (int) ($_SESSION['usuario_id'] ?? 0);
-        $categoria = (string) $pregunta['categoria'];
+        $categoria = (string) ($pregunta['categoria'] ?? '');
+        $color = (string) ($pregunta['color'] ?? '#7f8c8d');
 
         $this->render->renderiza('juegoView', [
             'id' => $pregunta['id'],
-            'categoria' => strtolower($categoria),
-            'color' => $this->colorCategoria($categoria),
+            'categoria' => $categoria,
+            'color' => $color,
             'pregunta' => $pregunta['descripcion'],
             'opcionA' => $pregunta['opcion_a'],
             'opcionB' => $pregunta['opcion_b'],
@@ -332,17 +337,17 @@ class JuegoController
         ]);
     }
 
-    private function colorCategoria($categoria)
+    private function renderizarRuleta($extra = [])
     {
-        $colores = [
-            'historia' => '#e67e22',
-            'cultura' => '#2980b9',
-            'deporte' => '#27ae60',
-            'arte' => '#8e44ad',
-            'ciencia' => '#16a085',
-        ];
+        $categorias = $this->categorias->listarActivas();
 
-        return $colores[strtolower((string) $categoria)] ?? '#7f8c8d';
+        $datos = array_merge([
+            'categorias' => $categorias,
+            'categoria_inicial' => $categorias[0]['id'] ?? '',
+            'sin_categorias' => count($categorias) === 0,
+        ], $extra);
+
+        $this->render->renderiza('ruletaView', $datos);
     }
 
 

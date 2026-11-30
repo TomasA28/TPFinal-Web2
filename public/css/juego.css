@@ -49,12 +49,7 @@
     height: 90%;
     border: 6px solid #171832;
     border-radius: 50%;
-    background: conic-gradient(from -36deg,
-            #d7a83a 0deg 72deg,
-            #4a8cb8 72deg 144deg,
-            #c76b36 144deg 216deg,
-            #a02a2a 216deg 288deg,
-            #3fa16d 288deg 360deg);
+    background: #2c2c4a;
     box-shadow:
         0 0 0 1px var(--borde),
         0 0 28px rgba(33, 192, 194, 0.14),
@@ -111,32 +106,12 @@
 
 .ruleta-categoria {
     padding: 0.32rem 0.62rem;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--cat, var(--borde));
     border-radius: 999px;
     background: rgba(9, 10, 28, 0.55);
     color: var(--texto);
     font-size: 0.78rem;
     font-weight: 600;
-}
-
-.ruleta-categoria--historia {
-    border-color: #A9893F;
-}
-
-.ruleta-categoria--cultura {
-    border-color: #477A9B;
-}
-
-.ruleta-categoria--deporte {
-    border-color: #A96036;
-}
-
-.ruleta-categoria--arte {
-    border-color: #914B70;
-}
-
-.ruleta-categoria--ciencia {
-    border-color: #387A72;
 }
 
 .ruleta-boton {

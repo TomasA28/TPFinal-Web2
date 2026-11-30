@@ -51,12 +51,10 @@
 
         <div class="grupo-formulario">
             <label for="categoria">Categoría:</label>
-            <select id="categoria" name="categoria" required>
-                <option value="Historia">Historia</option>
-                <option value="Cultura">Cultura</option>
-                <option value="Deporte">Deporte</option>
-                <option value="Arte">Arte</option>
-                <option value="Ciencia">Ciencia</option>
+            <select id="categoria" name="categoria_id" required>
+                {{#categorias}}
+                <option value="{{id}}" {{#sel}}selected{{/sel}}>{{nombre}}{{#inactiva}} (inactiva){{/inactiva}}</option>
+                {{/categorias}}
             </select>
         </div>
 

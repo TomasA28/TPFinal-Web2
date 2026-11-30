@@ -10,7 +10,7 @@ class JuegoModel
     {
         $this->database = $database;
     }
-    public function getPreguntaAleatoria($categoria, $usuarioId)
+    public function getPreguntaAleatoria($categoriaId, $usuarioId)
     {
         $estadisticasUsuario = $this->getEstadisticasUsuario($usuarioId);
         $filtroTasa = null;
@@ -25,17 +25,17 @@ class JuegoModel
             }
         }
 
-        $pregunta = $this->buscarPreguntaAleatoria($categoria, $usuarioId, true, $filtroTasa);
+        $pregunta = $this->buscarPreguntaAleatoria($categoriaId, $usuarioId, true, $filtroTasa);
         if ($pregunta !== null) {
             return $pregunta;
         }
 
-        $preguntaNueva = $this->buscarPreguntaAleatoria($categoria, $usuarioId, true);
+        $preguntaNueva = $this->buscarPreguntaAleatoria($categoriaId, $usuarioId, true);
         if ($preguntaNueva !== null) {
             return $preguntaNueva;
         }
 
-        return $this->buscarPreguntaAleatoria($categoria, $usuarioId, false);
+        return $this->buscarPreguntaAleatoria($categoriaId, $usuarioId, false);
     }
 
     public function guardarPreguntaActiva($usuarioId, $preguntaId)
@@ -55,9 +55,11 @@ class JuegoModel
     public function getPreguntaActiva($usuarioId, $preguntaId)
     {
         return $this->database->queryOne(
-            "SELECT p.*, UNIX_TIMESTAMP(pa.expira_en) AS expira_en
+            "SELECT p.*, c.nombre AS categoria, c.color AS color,
+                    UNIX_TIMESTAMP(pa.expira_en) AS expira_en
              FROM preguntas_activas pa
              INNER JOIN preguntas p ON p.id = pa.pregunta_id
+             INNER JOIN categorias c ON c.id = p.categoria_id
              WHERE pa.usuario_id = ? AND pa.pregunta_id = ?",
             [(int) $usuarioId, (int) $preguntaId]
         );
@@ -116,15 +118,17 @@ class JuegoModel
         }
     }
 
-    private function buscarPreguntaAleatoria($categoria, $usuarioId, $soloNuevas, $filtroTasa = null)
+    private function buscarPreguntaAleatoria($categoriaId, $usuarioId, $soloNuevas, $filtroTasa = null)
     {
-        $sql = "SELECT p.*, COUNT(CASE WHEN u.es_bot = 0 AND r.con_trampita = 0 THEN r.id END) AS respuestas_totales,
+        $sql = "SELECT p.*, c.nombre AS categoria, c.color AS color,
+                       COUNT(CASE WHEN u.es_bot = 0 AND r.con_trampita = 0 THEN r.id END) AS respuestas_totales,
                        AVG(CASE WHEN u.es_bot = 0 AND r.con_trampita = 0 THEN r.es_correcta END) * 100 AS tasa_acierto
                 FROM preguntas p
-                LEFT JOIN respuestas r ON r.pregunta_id = p.id
+                INNER JOIN categorias c ON c.id = p.categoria_id AND c.activa = 1
+                 LEFT JOIN respuestas r ON r.pregunta_id = p.id
                 LEFT JOIN usuarios u ON u.id = r.usuario_id
-                WHERE p.categoria = ? AND p.activa = 1";
-        $params = [$categoria];
+                WHERE p.categoria_id = ? AND p.activa = 1";
+        $params = [(int) $categoriaId];
 
         if ($soloNuevas) {
             $sql .= " AND NOT EXISTS (
@@ -161,9 +165,10 @@ class JuegoModel
 
         $marcas = implode(',', array_fill(0, \count($ids), '?'));
         $filas = $this->database->queryAll(
-            "SELECT id, descripcion, categoria
-             FROM preguntas
-             WHERE id IN ($marcas)",
+            "SELECT p.id, p.descripcion, c.nombre AS categoria
+             FROM preguntas p
+             INNER JOIN categorias c ON c.id = p.categoria_id
+             WHERE p.id IN ($marcas)",
             $ids
         );
 
@@ -228,7 +233,7 @@ class JuegoModel
             "INSERT INTO respuestas (usuario_id, pregunta_id, es_correcta) VALUES (?, ?, ?)",
             [$usuarioId, $preguntaId, $esCorrecta ? 1 : 0]
         );
-        return ['es_correcta' => $esCorrecta, 'pregunta_id' => $preguntaId];
+        return ['es_correcta' => $esCorrecta, 'pregunta_id' => $preguntaId, 'tiempo_agotado' => $expirada];
     }
 
     private function getEstadisticasUsuario($usuarioId)
@@ -300,15 +305,5 @@ class JuegoModel
         );
 
         return ['es_correcta' => true, 'pregunta_id' => $preguntaId];
-    }
-
-
-    public function getJuegoController()
-    {
-        return new JuegoController(
-            $this->getJuegoModel(),
-            $this->getRender(),
-            $this->getTrampitasModel()
-        );
     }
 }

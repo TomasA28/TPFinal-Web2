@@ -1,12 +1,14 @@
 <link rel="stylesheet" href="/public/css/administracion.css">
 
-<main class="admin-page">
+<div class="admin-layout">
+    <a href="/lobby/show" class="admin-back">← Volver al lobby</a>
+
+    <main class="admin-page">
     <header class="admin-header">
         <div>
             <h1>Administrar preguntas</h1>
             <p>Revisá sugerencias, gestioná reportes y administrá el banco de preguntas del juego.</p>
         </div>
-        <a href="/lobby/show" class="admin-back">← Volver al lobby</a>
     </header>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
@@ -26,6 +28,11 @@
             class="admin-tab {{#es_seccion_preguntas}}activa{{/es_seccion_preguntas}}">
             Gestionar preguntas
             {{#total_preguntas}}<span class="admin-badge">{{total_preguntas}}</span>{{/total_preguntas}}
+        </a>
+        <a href="/administracion/show?seccion=categorias"
+            class="admin-tab {{#es_seccion_categorias}}activa{{/es_seccion_categorias}}">
+            Categorías
+            {{#total_categorias}}<span class="admin-badge">{{total_categorias}}</span>{{/total_categorias}}
         </a>
     </nav>
 
@@ -242,6 +249,18 @@
                 pregunta</a>
         </div>
 
+        <form class="admin-filtros" method="get" action="/administracion/show">
+            <input type="hidden" name="seccion" value="preguntas">
+            <label for="filtro-categoria">Filtrar por categoría:</label>
+            <select id="filtro-categoria" name="categoria_id">
+                <option value="0">Todas</option>
+                {{#categorias}}
+                <option value="{{id}}" {{#filtro_activo}}selected{{/filtro_activo}}>{{nombre}}</option>
+                {{/categorias}}
+            </select>
+            <button type="submit" class="admin-btn-mini">Filtrar</button>
+        </form>
+
         {{#hay_preguntas}}
         <div class="admin-tabla-wrap">
             <table class="admin-tabla">
@@ -262,7 +281,10 @@
                     <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
                         <td>{{id}}</td>
                         <td class="admin-celda-pregunta" title="{{descripcion}}">{{descripcion_corta}}</td>
-                        <td>{{categoria}}</td>
+                        <td>
+                            <a href="/administracion/show?seccion=preguntas&categoria_id={{categoria_id}}"
+                                title="Ver solo preguntas de esta categoría">{{categoria}}</a>
+                        </td>
                         <td>
                             <span
                                 class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
@@ -318,7 +340,108 @@
         {{/hay_preguntas}}
     </section>
     {{/es_seccion_preguntas}}
-</main>
+
+    {{#es_seccion_categorias}}
+    <section class="admin-seccion" aria-labelledby="titulo-categorias">
+        <div class="admin-seccion-header admin-seccion-header-fila">
+            <div>
+                <h2 id="titulo-categorias">Categorías</h2>
+                <p>{{total_categorias}} categorías · {{total_categorias_activas}} activas. Debe haber al menos
+                    {{minimo_categorias}} activas en todo momento.</p>
+            </div>
+        </div>
+
+        <form class="admin-form-categoria" method="post" action="/administracion/crearCategoria">
+            <label for="nueva-categoria">Nombre</label>
+            <input id="nueva-categoria" name="nombre" maxlength="50" required placeholder="Nueva categoría">
+
+            <label for="nuevo-color">Color</label>
+            <input id="nuevo-color" name="color" type="color" value="#3498db" required>
+
+            <button type="submit" class="admin-btn admin-btn-primario">+ Agregar categoría</button>
+        </form>
+
+        {{#hay_categorias}}
+        <div class="admin-tabla-wrap">
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Color</th>
+                        <th>Nombre</th>
+                        <th>Preguntas</th>
+                        <th>Activas</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#categorias}}
+                    <tr class="{{^es_activa}}admin-fila-inactiva{{/es_activa}}">
+                        <td>{{id}}</td>
+                        <td><span class="admin-muestra-color" style="background: {{color}}"
+                                aria-label="Color {{color}}"></span></td>
+                        <td>{{nombre}}</td>
+                        <td><a href="/administracion/show?seccion=preguntas&categoria_id={{id}}">{{total_preguntas}}</a>
+                        </td>
+                        <td>{{preguntas_activas}}</td>
+                        <td>
+                            <span
+                                class="admin-estado {{#es_activa}}admin-estado-activa{{/es_activa}}{{^es_activa}}admin-estado-inactiva{{/es_activa}}">
+                                {{estado_texto}}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="admin-acciones-tabla">
+                                <details class="admin-rechazo">
+                                    <summary class="admin-btn-mini">Editar</summary>
+                                    <form method="post" action="/administracion/guardarCategoria">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <label for="nombre-categoria-{{id}}">Nombre</label>
+                                        <input id="nombre-categoria-{{id}}" name="nombre" value="{{nombre}}"
+                                            maxlength="50" required>
+                                        <label for="color-categoria-{{id}}">Color</label>
+                                        <input id="color-categoria-{{id}}" name="color" type="color"
+                                            value="{{color}}" required>
+                                        <button type="submit" class="admin-btn-mini">Guardar</button>
+                                    </form>
+                                </details>
+
+                                {{#es_activa}}
+                                {{#puede_desactivar}}
+                                <form method="post" action="/administracion/desactivarCategoria">
+                                    <input type="hidden" name="id" value="{{id}}">
+                                    <button type="submit" class="admin-btn-mini">Desactivar</button>
+                                </form>
+                                {{/puede_desactivar}}
+                                {{/es_activa}}
+
+                                {{^es_activa}}
+                                {{#puede_activar}}
+                                <form method="post" action="/administracion/activarCategoria">
+                                    <input type="hidden" name="id" value="{{id}}">
+                                    <button type="submit" class="admin-btn-mini">Activar</button>
+                                </form>
+                                {{/puede_activar}}
+                                {{^puede_activar}}
+                                <span class="admin-card-meta">Necesita una pregunta activa</span>
+                                {{/puede_activar}}
+                                {{/es_activa}}
+                            </div>
+                        </td>
+                    </tr>
+                    {{/categorias}}
+                </tbody>
+            </table>
+        </div>
+        {{/hay_categorias}}
+        {{^hay_categorias}}
+        <p class="admin-vacio">Todavía no hay categorías cargadas.</p>
+        {{/hay_categorias}}
+    </section>
+    {{/es_seccion_categorias}}
+    </main>
+</div>
 
 <div id="admin-confirm" class="admin-modal" hidden role="dialog" aria-modal="true"
     aria-labelledby="admin-confirm-titulo" aria-describedby="admin-confirm-mensaje">

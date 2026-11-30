@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="/public/css/juego.css">
-<button class="control-audio" type="button" data-audio-toggle aria-pressed="false">Silenciar música</button>
+<button class="control-audio" type="button" data-audio-toggle aria-pressed="false" aria-label="Silenciar música" title="Silenciar música">🎵</button>
 <div class="w3-content" style="max-width:600px" data-safe-back="/juego/jugar">
 
     {{#error_respuesta}}
@@ -172,6 +172,7 @@
                 }
 
                 const isCorrect = result.es_correcta;
+                const tiempoAgotado = !isCorrect && result.tiempo_agotado === true;
                 const resultScore = isCorrect ? result.puntaje_actual : result.puntaje_final;
                 if (typeof resultScore !== 'number' || typeof result.url_redireccion !== 'string') {
                     throw new Error('El servidor devolvió un resultado inválido.');
@@ -179,11 +180,11 @@
 
                 modal.classList.toggle('resultado-modal--correcta', isCorrect);
                 modal.classList.toggle('resultado-modal--incorrecta', !isCorrect);
-                icon.textContent = isCorrect ? '✓' : '×';
-                title.textContent = isCorrect ? 'Respuesta Correcta!' : 'Respuesta Incorrecta!';
+                icon.textContent = isCorrect ? '✓' : (tiempoAgotado ? '⏱' : '×');
+                title.textContent = isCorrect ? 'Respuesta Correcta!' : (tiempoAgotado ? '¡Se acabó el tiempo!' : 'Respuesta Incorrecta!');
                 message.firstChild.textContent = isCorrect
                     ? 'Tu puntaje actual es: '
-                    : 'Hiciste un total de: ';
+                    : (tiempoAgotado ? 'Tu puntaje final es: ' : 'Hiciste un total de: ');
                 score.textContent = resultScore;
                 suffix.textContent = isCorrect ? '' : ' puntos.';
                 action.href = result.url_redireccion;
@@ -232,7 +233,6 @@
             if (restante === 0 && !submittedOnTimeout) {
                 submittedOnTimeout = true;
                 window.clearInterval(intervalId);
-                window.alert('¡Se acabó el tiempo!');
                 form.requestSubmit(form.querySelector('button[name="respuesta"]'));
             }
         };

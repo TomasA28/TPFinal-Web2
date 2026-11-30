@@ -11,14 +11,6 @@ class PartidaModel
     private const SEGUNDOS_POR_PREGUNTA = 20;
     private const SEGUNDOS_DE_GRACIA    = 2;
     private const PREGUNTAS_POR_PARTIDA = 10;
-    private const COLOR_DEFAULT         = '#7f8c8d';
-    private const COLORES = [
-        'Historia' => '#e67e22',
-        'Cultura'  => '#2980b9',
-        'Deporte'  => '#27ae60',
-        'Arte'     => '#8e44ad',
-        'Ciencia'  => '#16a085',
-    ];
 
     public function __construct($database)
     {
@@ -145,9 +137,11 @@ class PartidaModel
     {
         $p = $this->database->queryOne(
             "SELECT p.id, p.descripcion AS enunciado,
-                    p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d, p.categoria
+                    p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d,
+                    c.nombre AS categoria, c.color AS color
              FROM partida_pregunta pp
              JOIN preguntas p ON p.id = pp.pregunta_id
+             INNER JOIN categorias c ON c.id = p.categoria_id
              WHERE pp.partida_id = ? AND pp.orden = ?",
             [(int)$partida['id'], (int)$partida['orden_actual']]
         );
@@ -155,7 +149,6 @@ class PartidaModel
             return null;
         }
 
-        $p['color']    = self::COLORES[$p['categoria']] ?? self::COLOR_DEFAULT;
         $p['opciones'] = [
             ['letra' => 'A', 'texto' => $p['opcion_a']],
             ['letra' => 'B', 'texto' => $p['opcion_b']],
@@ -209,9 +202,10 @@ class PartidaModel
     public function getPreguntasDePartida($partidaId)
     {
         $filas = $this->database->queryAll(
-            "SELECT p.id, p.descripcion, p.categoria, pp.orden
+            "SELECT p.id, p.descripcion, c.nombre AS categoria, pp.orden
              FROM partida_pregunta pp
              INNER JOIN preguntas p ON p.id = pp.pregunta_id
+             INNER JOIN categorias c ON c.id = p.categoria_id
              WHERE pp.partida_id = ?
              ORDER BY pp.orden ASC",
             [(int) $partidaId]
@@ -357,6 +351,7 @@ class PartidaModel
 
         $sql = "SELECT p.id
                 FROM preguntas p
+                INNER JOIN categorias c ON c.id = p.categoria_id AND c.activa = 1
                 LEFT JOIN respuestas r ON r.pregunta_id = p.id AND r.con_trampita = 0
                 LEFT JOIN usuarios u ON u.id = r.usuario_id
                 WHERE p.activa = 1";

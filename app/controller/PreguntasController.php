@@ -8,11 +8,13 @@ class PreguntasController
 {
     private $model;
     private $render;
+    private $categorias;
 
-    public function __construct($model, $render)
+    public function __construct($model, $render, $categoriasModel)
     {
         $this->model = $model;
         $this->render = $render;
+        $this->categorias = $categoriasModel;
     }
 
     public function show()
@@ -28,7 +30,10 @@ class PreguntasController
         }
 
         $exito = Request::get('exito') !== null ? "La pregunta fue creada correctamente." : null;
-        $this->render->renderiza("preguntasView", ["exito" => $exito]);
+        $this->render->renderiza("preguntasView", [
+            "exito" => $exito,
+            "categorias" => $this->categorias->listarParaSelect(),
+        ]);
     }
 
     public function crear()
@@ -50,17 +55,20 @@ class PreguntasController
         $opcion_c = Request::post('opcion_c');
         $opcion_d = Request::post('opcion_d');
         $respuesta_correcta = Request::post('respuesta_correcta');
-        $categoria = Request::post('categoria');
+        $categoriaId = Request::post('categoria_id');
 
         $resultado = $this->model->crear($usuarioId, $descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d,
-            $respuesta_correcta, $categoria);
+            $respuesta_correcta, $categoriaId);
 
         if ($resultado['ok']) {
             Redirect::to('/preguntas/show?exito=1');
             return;
         }
 
-        $this->render->renderiza("preguntasView", ["error" => $resultado['error']]);
+        $this->render->renderiza("preguntasView", [
+            "error" => $resultado['error'],
+            "categorias" => $this->categorias->listarParaSelect(),
+        ]);
     }
 
     private function puedeGestionar()

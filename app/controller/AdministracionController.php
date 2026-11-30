@@ -7,21 +7,22 @@ use Request;
 
 class AdministracionController
 {
-    private const SECCIONES = ['sugerencias', 'reportes', 'preguntas'];
-    private const CATEGORIAS = ['Historia', 'Cultura', 'Deporte', 'Arte', 'Ciencia'];
+    private const SECCIONES = ['sugerencias', 'reportes', 'preguntas', 'categorias'];
     private const ITEMS_POR_PAGINA = 10;
     private const MAX_PAGINAS_LISTADAS = 15;
 
     private $sugerencias;
     private $preguntas;
     private $reportes;
+    private $categorias;
     private $render;
 
-    public function __construct($sugerenciasModel, $preguntasModel, $reportesModel, $render)
+    public function __construct($sugerenciasModel, $preguntasModel, $reportesModel, $categoriasModel, $render)
     {
         $this->sugerencias = $sugerenciasModel;
         $this->preguntas   = $preguntasModel;
         $this->reportes    = $reportesModel;
+        $this->categorias  = $categoriasModel;
         $this->render      = $render;
     }
 
@@ -43,6 +44,7 @@ class AdministracionController
             'es_seccion_sugerencias'   => $seccion === 'sugerencias',
             'es_seccion_reportes'      => $seccion === 'reportes',
             'es_seccion_preguntas'     => $seccion === 'preguntas',
+            'es_seccion_categorias'    => $seccion === 'categorias',
             'exito'                    => $this->mensajeExito(Request::get('exito')),
             'error'                    => $this->mensajeError(Request::get('error')),
             'pendientes_sugerencias'   => $conteosSugerencias['pendiente'],
@@ -51,17 +53,92 @@ class AdministracionController
             'pendientes_reportes'      => $this->reportes->contarPendientes(),
             'total_preguntas'          => $this->preguntas->contarTodas(),
             'total_preguntas_activas'  => $this->preguntas->contarActivas(),
+            'total_categorias'         => count($this->categorias->listarTodas()),
+            'total_categorias_activas' => $this->categorias->contarActivas(),
         ];
 
         if ($seccion === 'sugerencias') {
             $datos = array_merge($datos, $this->datosSugerencias());
         } elseif ($seccion === 'reportes') {
             $datos = array_merge($datos, $this->datosReportes());
+        } elseif ($seccion === 'categorias') {
+            $datos = array_merge($datos, $this->datosCategorias());
         } else {
             $datos = array_merge($datos, $this->datosPreguntas());
         }
 
         $this->render->renderiza('administracionView', $datos);
+    }
+
+    public function crearCategoria()
+    {
+        if (!$this->exigirEditor()) {
+            return;
+        }
+
+        $resultado = $this->categorias->crear(
+            Request::post('nombre'),
+            Request::post('color')
+        );
+
+        if ($resultado['ok']) {
+            Redirect::to('/administracion/show?seccion=categorias&exito=categoria_creada');
+            return;
+        }
+
+        Redirect::to('/administracion/show?seccion=categorias&error=' . $this->codigoError($resultado));
+    }
+
+    public function guardarCategoria()
+    {
+        if (!$this->exigirEditor()) {
+            return;
+        }
+
+        $resultado = $this->categorias->actualizar(
+            (int) Request::post('id'),
+            Request::post('nombre'),
+            Request::post('color')
+        );
+
+        if ($resultado['ok']) {
+            Redirect::to('/administracion/show?seccion=categorias&exito=categoria_editada');
+            return;
+        }
+
+        Redirect::to('/administracion/show?seccion=categorias&error=' . $this->codigoError($resultado));
+    }
+
+    public function activarCategoria()
+    {
+        if (!$this->exigirEditor()) {
+            return;
+        }
+
+        $resultado = $this->categorias->activar((int) Request::post('id'));
+
+        if ($resultado['ok']) {
+            Redirect::to('/administracion/show?seccion=categorias&exito=categoria_activada');
+            return;
+        }
+
+        Redirect::to('/administracion/show?seccion=categorias&error=' . $this->codigoError($resultado));
+    }
+
+    public function desactivarCategoria()
+    {
+        if (!$this->exigirEditor()) {
+            return;
+        }
+
+        $resultado = $this->categorias->desactivar((int) Request::post('id'));
+
+        if ($resultado['ok']) {
+            Redirect::to('/administracion/show?seccion=categorias&exito=categoria_desactivada');
+            return;
+        }
+
+        Redirect::to('/administracion/show?seccion=categorias&error=' . $this->codigoError($resultado));
     }
 
     public function aprobarSugerencia()
@@ -73,7 +150,10 @@ class AdministracionController
         $resultado = $this->sugerencias->aprobar((int) Request::post('id'), $this->usuarioId());
 
         if ($resultado['ok']) {
-            Redirect::to('/administracion/show?seccion=sugerencias&exito=sugerencia_aprobada');
+            $exito = !empty($resultado['categoria_inactiva'])
+                ? 'sugerencia_aprobada_inactiva'
+                : 'sugerencia_aprobada';
+            Redirect::to('/administracion/show?seccion=sugerencias&exito=' . $exito);
             return;
         }
 
@@ -137,7 +217,10 @@ class AdministracionController
         $resultado = $this->sugerencias->aprobar($sugerenciaId, $this->usuarioId(), $datos);
 
         if ($resultado['ok']) {
-            Redirect::to('/administracion/show?seccion=sugerencias&exito=sugerencia_aprobada');
+            $exito = !empty($resultado['categoria_inactiva'])
+                ? 'sugerencia_aprobada_inactiva'
+                : 'sugerencia_aprobada';
+            Redirect::to('/administracion/show?seccion=sugerencias&exito=' . $exito);
             return;
         }
 
@@ -191,7 +274,11 @@ class AdministracionController
                     Redirect::to('/administracion/show?seccion=reportes&error=no_encontrado');
                     return;
                 }
-                $this->preguntas->cambiarActividad($preguntaId, 0);
+                $resultado = $this->preguntas->cambiarActividad($preguntaId, 0);
+                if (!$resultado['ok']) {
+                    Redirect::to('/administracion/show?seccion=reportes&error=' . $this->codigoError($resultado));
+                    return;
+                }
                 $this->reportes->cerrarPendientesDePregunta($preguntaId, 'desactivada', $this->usuarioId());
                 break;
 
@@ -200,8 +287,12 @@ class AdministracionController
                     Redirect::to('/administracion/show?seccion=reportes&error=no_encontrado');
                     return;
                 }
+                $resultado = $this->preguntas->eliminar($preguntaId);
+                if (!$resultado['ok']) {
+                    Redirect::to('/administracion/show?seccion=reportes&error=' . $this->codigoError($resultado));
+                    return;
+                }
                 $this->reportes->cerrarPendientesDePregunta($preguntaId, 'eliminada', $this->usuarioId());
-                $this->preguntas->eliminar($preguntaId);
                 break;
 
             case 'cerrar':
@@ -272,7 +363,7 @@ class AdministracionController
                 $datos['opcion_c'],
                 $datos['opcion_d'],
                 $datos['respuesta_correcta'],
-                $datos['categoria']
+                $datos['categoria_id']
             );
 
             if ($resultado['ok']) {
@@ -299,7 +390,7 @@ class AdministracionController
                 $datos['opcion_c'],
                 $datos['opcion_d'],
                 $datos['respuesta_correcta'],
-                $datos['categoria']
+                $datos['categoria_id']
             );
 
             if ($resultado['ok']) {
@@ -336,7 +427,12 @@ class AdministracionController
         $preguntaId = (int) Request::post('id');
         $activa     = Request::post('activa') === '1' ? 1 : 0;
 
-        $this->preguntas->cambiarActividad($preguntaId, $activa);
+        $resultado = $this->preguntas->cambiarActividad($preguntaId, $activa);
+
+        if (!$resultado['ok']) {
+            Redirect::to('/administracion/show?seccion=preguntas&error=' . $this->codigoError($resultado));
+            return;
+        }
 
         if ($activa === 0) {
             $this->reportes->cerrarPendientesDePregunta($preguntaId, 'desactivada', $this->usuarioId());
@@ -354,7 +450,6 @@ class AdministracionController
 
         $preguntaId = (int) Request::post('id');
 
-        $this->reportes->cerrarPendientesDePregunta($preguntaId, 'eliminada', $this->usuarioId());
         $resultado = $this->preguntas->eliminar($preguntaId);
 
         if (!$resultado['ok']) {
@@ -362,7 +457,26 @@ class AdministracionController
             return;
         }
 
+        $this->reportes->cerrarPendientesDePregunta($preguntaId, 'eliminada', $this->usuarioId());
+
         Redirect::to('/administracion/show?seccion=preguntas&exito=pregunta_eliminada');
+    }
+
+    private function datosCategorias()
+    {
+        $categorias = array_map([$this, 'prepararCategoria'], $this->categorias->listarTodas());
+        $activas = $this->categorias->contarActivas();
+
+        foreach ($categorias as &$categoria) {
+            $categoria['puede_desactivar'] = $categoria['es_activa'] && $activas > 2;
+        }
+        unset($categoria);
+
+        return [
+            'categorias'    => $categorias,
+            'hay_categorias' => count($categorias) > 0,
+            'minimo_categorias' => 2,
+        ];
     }
 
     private function datosSugerencias()
@@ -433,15 +547,41 @@ class AdministracionController
 
     private function datosPreguntas()
     {
-        $paginacion = $this->contextoPaginacion($this->preguntas->contarTodas(), $this->paginaActual(), '/administracion/show?seccion=preguntas');
+        $filtroCategoria = (int) Request::get('categoria_id', 0);
+        if ($filtroCategoria > 0 && $this->categorias->getPorId($filtroCategoria) === null) {
+            $filtroCategoria = 0;
+        }
+
+        $urlBase = '/administracion/show?seccion=preguntas';
+        if ($filtroCategoria > 0) {
+            $urlBase .= '&categoria_id=' . $filtroCategoria;
+        }
+
+        $paginacion = $this->contextoPaginacion(
+            $this->preguntas->contarTodas($filtroCategoria > 0 ? $filtroCategoria : null),
+            $this->paginaActual(),
+            $urlBase
+        );
         $pagina = $paginacion['pagina_actual'];
 
-        $lista = $this->preguntas->listarTodas($pagina, self::ITEMS_POR_PAGINA);
+        $lista = $this->preguntas->listarTodas(
+            $pagina,
+            self::ITEMS_POR_PAGINA,
+            $filtroCategoria > 0 ? $filtroCategoria : null
+        );
         $preguntas = array_map([$this, 'prepararPregunta'], $lista);
 
+        $categorias = [];
+        foreach ($this->categorias->listarParaSelect() as $categoria) {
+            $categoria['filtro_activo'] = (int) $categoria['id'] === $filtroCategoria;
+            $categorias[] = $categoria;
+        }
+
         return [
-            'preguntas'     => $preguntas,
-            'hay_preguntas' => count($preguntas) > 0,
+            'categorias'        => $categorias,
+            'filtro_categoria'  => $filtroCategoria,
+            'preguntas'         => $preguntas,
+            'hay_preguntas'     => count($preguntas) > 0,
             'pagina_actual' => $paginacion['pagina_actual'],
             'total_paginas' => $paginacion['total_paginas'],
             'hay_paginacion' => $paginacion['hay_paginacion'],
@@ -553,6 +693,17 @@ class AdministracionController
         return $reporte;
     }
 
+    private function prepararCategoria($categoria)
+    {
+        $categoria['es_activa'] = (int) ($categoria['activa'] ?? 0) === 1;
+        $categoria['estado_texto'] = $categoria['es_activa'] ? 'Activa' : 'Inactiva';
+        $categoria['puede_activar'] = !$categoria['es_activa']
+            && (int) ($categoria['preguntas_activas'] ?? 0) > 0;
+        $categoria['fecha'] = $this->formatearFecha($categoria['creado_en'] ?? null);
+
+        return $categoria;
+    }
+
     private function prepararPregunta($pregunta)
     {
         $pregunta['es_activa']         = (int) ($pregunta['activa'] ?? 1) === 1;
@@ -576,7 +727,7 @@ class AdministracionController
             'opcion_c'           => $pregunta['opcion_c'] ?? '',
             'opcion_d'           => $pregunta['opcion_d'] ?? '',
             'respuesta_correcta' => $pregunta['respuesta_correcta'] ?? 'A',
-            'categoria'          => $pregunta['categoria'] ?? 'Historia',
+            'categoria_id'       => (int) ($pregunta['categoria_id'] ?? 0),
         ];
 
         foreach (['A', 'B', 'C', 'D'] as $letra) {
@@ -585,10 +736,12 @@ class AdministracionController
         }
 
         $datos['categorias'] = [];
-        foreach (self::CATEGORIAS as $categoria) {
+        foreach ($this->categorias->listarParaSelect() as $categoria) {
             $datos['categorias'][] = [
-                'nombre' => $categoria,
-                'sel'    => $datos['pregunta']['categoria'] === $categoria,
+                'id'       => (int) $categoria['id'],
+                'nombre'   => $categoria['nombre'],
+                'inactiva' => (int) $categoria['activa'] !== 1,
+                'sel'      => $datos['pregunta']['categoria_id'] === (int) $categoria['id'],
             ];
         }
 
@@ -604,7 +757,7 @@ class AdministracionController
             'opcion_c'           => Request::post('opcion_c'),
             'opcion_d'           => Request::post('opcion_d'),
             'respuesta_correcta' => Request::post('respuesta_correcta'),
-            'categoria'          => Request::post('categoria'),
+            'categoria_id'       => Request::post('categoria_id'),
         ];
     }
 
@@ -646,6 +799,11 @@ class AdministracionController
             'pregunta_desactivada' => 'La pregunta fue desactivada; ya no aparecerá en el juego.',
             'pregunta_eliminada'   => 'La pregunta fue eliminada definitivamente.',
             'reporte_resuelto'     => 'El reporte fue resuelto.',
+            'categoria_creada'     => 'La categoría fue creada como inactiva. Asignale una pregunta para poder activarla.',
+            'categoria_editada'    => 'La categoría fue actualizada.',
+            'categoria_activada'   => 'La categoría ya está activa en el juego.',
+            'categoria_desactivada'=> 'La categoría fue desactivada; ya no aparecerá en la ruleta.',
+            'sugerencia_aprobada_inactiva' => 'La sugerencia fue aprobada, pero su categoría sigue inactiva.',
         ];
 
         return $mensajes[$clave] ?? null;
@@ -659,6 +817,12 @@ class AdministracionController
             'motivo'        => 'Tenés que indicar el motivo del rechazo.',
             'accion'        => 'La acción solicitada no es válida.',
             'operacion'     => 'No se pudo completar la operación. Probá de nuevo.',
+            'nombre'        => 'Falta ingresar el nombre de la categoría.',
+            'color'         => 'El color debe estar en formato hexadecimal (#RRGGBB).',
+            'duplicada'     => 'Ya existe una categoría con ese nombre.',
+            'sin_preguntas_activas' => 'La categoría necesita al menos una pregunta activa para activarse.',
+            'minimo_categorias' => 'Debe haber al menos 2 categorías activas en todo momento.',
+            'categoria'     => 'La categoría seleccionada no es válida.',
         ];
 
         return $mensajes[$clave] ?? null;

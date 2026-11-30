@@ -51,9 +51,9 @@
 
         <div class="grupo-formulario">
             <label for="categoria">Categoría:</label>
-            <select id="categoria" name="categoria" required>
+            <select id="categoria" name="categoria_id" required>
                 {{#categorias}}
-                <option value="{{nombre}}" {{#sel}}selected{{/sel}}>{{nombre}}</option>
+                <option value="{{id}}" {{#sel}}selected{{/sel}}>{{nombre}}{{#inactiva}} (inactiva){{/inactiva}}</option>
                 {{/categorias}}
             </select>
         </div>

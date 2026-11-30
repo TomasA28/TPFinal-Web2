@@ -1,4 +1,4 @@
-CREATE DATABASE IF NOT EXISTS my_web CHARACTER SET utf8mb4;
+﻿CREATE DATABASE IF NOT EXISTS my_web CHARACTER SET utf8mb4;
 USE my_web;
 
 DROP TABLE IF EXISTS reportes_preguntas;
@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS movimiento_trampitas;
 DROP TABLE IF EXISTS compra_trampitas;
 DROP TABLE IF EXISTS preguntas_sugeridas;
 DROP TABLE IF EXISTS preguntas;
+DROP TABLE IF EXISTS categorias;
 DROP TABLE IF EXISTS usuarios;
 CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -40,6 +41,22 @@ INSERT INTO usuarios (nombre, apellido, fechaNacimiento, sexo, lat, lng,
 ('Juan', 'Perez', '1998-12-12', '1', '-34.665336611141214', '-58.37326118991368', 'admin@devmail.com',
  MD5('1234'), 'admin', 'fotoDelAdmin.png', 'administrador', NULL, '1');
 
+CREATE TABLE categorias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    color CHAR(7) NOT NULL DEFAULT '#7f8c8d',
+    activa TINYINT(1) NOT NULL DEFAULT 0,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME NULL
+);
+
+INSERT INTO categorias (id, nombre, color, activa) VALUES
+    (1, 'Historia', '#e74c3c', 1),
+    (2, 'Cultura', '#3498db', 1),
+    (3, 'Deporte', '#2ecc71', 1),
+    (4, 'Arte', '#9b59b6', 1),
+    (5, 'Ciencia', '#f1c40f', 1);
+
 CREATE TABLE preguntas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     descripcion TEXT NOT NULL,
@@ -48,14 +65,17 @@ CREATE TABLE preguntas (
     opcion_c VARCHAR(255) NOT NULL,
     opcion_d VARCHAR(255) NOT NULL,
     respuesta_correcta CHAR(1) NOT NULL,
-    categoria VARCHAR(50) NOT NULL,
+    categoria_id INT NOT NULL,
     creado_por INT NULL,
     origen ENUM('directa', 'sugerencia') NOT NULL DEFAULT 'directa',
     activa TINYINT(1) NOT NULL DEFAULT 1,
     creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_preguntas_creador
-        FOREIGN KEY (creado_por) REFERENCES usuarios(id) ON DELETE SET NULL
+        FOREIGN KEY (creado_por) REFERENCES usuarios(id) ON DELETE SET NULL,
+    CONSTRAINT fk_preguntas_categoria
+        FOREIGN KEY (categoria_id) REFERENCES categorias(id) ON DELETE RESTRICT,
+    INDEX idx_preguntas_categoria (categoria_id)
 );
 
 CREATE TABLE preguntas_sugeridas (
@@ -67,7 +87,7 @@ CREATE TABLE preguntas_sugeridas (
     opcion_c VARCHAR(255) NOT NULL,
     opcion_d VARCHAR(255) NOT NULL,
     respuesta_correcta CHAR(1) NOT NULL,
-    categoria VARCHAR(50) NOT NULL,
+    categoria_id INT NOT NULL,
     estado ENUM('pendiente', 'aprobada', 'rechazada') NOT NULL DEFAULT 'pendiente',
     motivo_rechazo TEXT NULL,
     revisado_por INT NULL,
@@ -80,7 +100,10 @@ CREATE TABLE preguntas_sugeridas (
         FOREIGN KEY (revisado_por) REFERENCES usuarios(id) ON DELETE SET NULL,
     CONSTRAINT fk_sugerencias_pregunta
         FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE SET NULL,
-    INDEX idx_sugerencias_estado (estado)
+    CONSTRAINT fk_sugerencias_categoria
+        FOREIGN KEY (categoria_id) REFERENCES categorias(id) ON DELETE RESTRICT,
+    INDEX idx_sugerencias_estado (estado),
+    INDEX idx_sugerencias_categoria (categoria_id)
 );
 
 CREATE TABLE preguntas_activas (
@@ -93,7 +116,7 @@ CREATE TABLE preguntas_activas (
         FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE
 );
 
-INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria) VALUES 
+INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria_id) VALUES 
 -- HISTORIA
 (
     '¿Quién fue el primer Director Supremo de las Provincias Unidas del Río de la Plata?',
@@ -102,7 +125,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Cornelio Saavedra',
     'Bernardino Rivadavia',
     'B',
-    'Historia'
+    1
 ),
 (
     '¿En qué año cayó el Imperio Romano de Occidente?',
@@ -111,7 +134,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     '1054 d.C.',
     '33 d.C.',
     'A',
-    'Historia'
+    1
 ),
 (
     '¿Quién fue el líder de la Revolución Cubana junto a Fidel Castro?',
@@ -120,7 +143,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Salvador Allende',
     'Augusto Pinochet',
     'B',
-    'Historia'
+    1
 ),
 (
     '¿Qué civilización construyó la ciudad de Machu Picchu en Perú?',
@@ -129,7 +152,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Inca',
     'Olmeca',
     'C',
-    'Historia'
+    1
 ),
 
 -- CULTURA
@@ -140,7 +163,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Río Yangtsé',
     'Río Misisipi',
     'B',
-    'Cultura'
+    2
 ),
 (
     '¿Cuál es el idioma oficial de Brasil?',
@@ -149,7 +172,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Portugués',
     'Francés',
     'C',
-    'Cultura'
+    2
 ),
 (
     '¿De qué país es originario el tango?',
@@ -158,7 +181,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'México y Colombia',
     'Cuba y Puerto Rico',
     'B',
-    'Cultura'
+    2
 ),
 (
     '¿Cuál es la festividad mexicana tradicional dedicada a honrar a los difuntos?',
@@ -167,7 +190,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'El Día de los Muertos',
     'La Tomatina',
     'C',
-    'Cultura'
+    2
 ),
 
 -- DEPORTE
@@ -178,7 +201,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     '2022',
     '2014',
     'C',
-    'Deportes'
+    3
 ),
 (
     '¿Cuántos jugadores conforman un equipo titular de fútbol en el campo de juego?',
@@ -187,7 +210,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     '11',
     '12',
     'C',
-    'Deporte'
+    3
 ),
 (
     '¿En qué país se originaron los Juegos Olímpicos modernos?',
@@ -196,7 +219,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Francia',
     'Inglaterra',
     'B',
-    'Deporte'
+    3
 ),
 (
     '¿Qué superficie se utiliza para disputar el torneo de tenis de Roland Garros?',
@@ -205,7 +228,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Polvo de ladrillo (Tierra batida)',
     'Alfombra',
     'C',
-    'Deporte'
+    3
 ),
 
 -- ARTE
@@ -216,7 +239,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Vincent van Gogh',
     'Michelangelo Buonarroti',
     'B',
-    'Arte'
+    4
 ),
 (
     '¿A qué movimiento artístico pertenece el pintor Salvador Dalí?',
@@ -225,7 +248,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Surrealismo',
     'Barroco',
     'C',
-    'Arte'
+    4
 ),
 (
     '¿En qué museo se encuentra expuesta la célebre obra "La Mona Lisa"?',
@@ -234,7 +257,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'The Metropolitan Museum of Art',
     'British Museum',
     'B',
-    'Arte'
+    4
 ),
 
 -- CIENCIA
@@ -245,7 +268,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Oro',
     'Aluminio',
     'C',
-    'Ciencia'
+    5
 ),
 (
     '¿Qué planeta del Sistema Solar es conocido popularmente como el "Planeta Rojo"?',
@@ -254,7 +277,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Venus',
     'Saturno',
     'B',
-    'Ciencia'
+    5
 ),
 (
     '¿Qué físico desarrolló la famosa teoría de la relatividad?',
@@ -263,7 +286,7 @@ INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, resp
     'Albert Einstein',
     'Nikola Tesla',
     'C',
-    'Ciencia'
+    5
 );
 
 CREATE TABLE partida (
@@ -355,8 +378,6 @@ PRIMARY KEY (partida_id, orden),
 CONSTRAINT fk_pp_partida  FOREIGN KEY (partida_id)  REFERENCES partida(id)   ON DELETE CASCADE,
 CONSTRAINT fk_pp_pregunta FOREIGN KEY (pregunta_id) REFERENCES preguntas(id) ON DELETE CASCADE
 );
-
-UPDATE preguntas SET categoria = 'Deporte' WHERE categoria = 'Deportes';
 
 CREATE TABLE reportes_preguntas (
     id INT AUTO_INCREMENT PRIMARY KEY,

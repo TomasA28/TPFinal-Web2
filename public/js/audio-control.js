@@ -13,7 +13,9 @@
     var AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) {
         button.disabled = true;
-        button.textContent = 'Música no disponible';
+        button.textContent = '🔇';
+        button.setAttribute('aria-label', 'Música no disponible');
+        button.title = 'Música no disponible';
         return;
     }
 
@@ -30,7 +32,10 @@
     ];
 
     function actualizarControl() {
-        button.textContent = muted ? 'Activar música' : 'Silenciar música';
+        button.textContent = muted ? '🔇' : '🎵';
+        var etiqueta = muted ? 'Activar música' : 'Silenciar música';
+        button.setAttribute('aria-label', etiqueta);
+        button.title = etiqueta;
         button.setAttribute('aria-pressed', String(!muted));
     }
 

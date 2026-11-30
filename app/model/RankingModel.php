@@ -36,6 +36,7 @@ class RankingModel
                  WHERE " . self::PERIODOS[$periodo] . "
                  GROUP BY pj.usuario_id
              ) puntajes ON puntajes.usuario_id = u.id
+             WHERE u.es_bot = 0
              ORDER BY puntaje DESC, u.usuario ASC"
         );
     }

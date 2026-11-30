@@ -26,6 +26,7 @@ use app\controller\PreguntasController;
 use app\model\PreguntasModel;
 use app\controller\AdministracionController;
 use app\model\ReportesModel;
+use app\model\CategoriasModel;
 use app\controller\ReportesController;
 
 use app\controller\AdminController;
@@ -78,10 +79,13 @@ class Configuration
     }
     public function getJuegoController()
     {
+        $database = $this->getDatabase();
+
         return new JuegoController(
-            $this->getJuegoModel(),
+            new JuegoModel($database),
             $this->getRender(),
-            $this->getTrampitasModel()
+            new TrampitasModel($database),
+            new CategoriasModel($database)
         );
     }
 
@@ -197,9 +201,12 @@ class Configuration
 
     public function getSugerenciasController()
     {
+        $database = $this->getDatabase();
+
         return new SugerenciasController(
-            $this->getSugerenciasModel(),
-            $this->getRender()
+            new SugerenciasModel($database, new CategoriasModel($database)),
+            $this->getRender(),
+            new CategoriasModel($database)
         );
     }
 
@@ -212,9 +219,12 @@ class Configuration
 
     public function getPreguntasController()
     {
+        $database = $this->getDatabase();
+
         return new PreguntasController(
-            $this->getPreguntasModel(),
-            $this->getRender()
+            new PreguntasModel($database, new CategoriasModel($database)),
+            $this->getRender(),
+            new CategoriasModel($database)
         );
     }
 
@@ -229,10 +239,13 @@ class Configuration
     {
         $database = $this->getDatabase();
 
+        $categorias = new CategoriasModel($database);
+
         return new AdministracionController(
-            new SugerenciasModel($database),
-            new PreguntasModel($database),
+            new SugerenciasModel($database, $categorias),
+            new PreguntasModel($database, $categorias),
             new ReportesModel($database),
+            $categorias,
             $this->getRender()
         );
     }

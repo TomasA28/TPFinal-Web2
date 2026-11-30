@@ -52,7 +52,9 @@ class RegistroController
         
         if($resultado['ok']) {
             $token = $resultado['token'];
-            $enlace = 'http://localhost/registro/activar?token=' . urlencode($token);
+            $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $enlace = $esquema . '://' . $host . '/registro/activar?token=' . urlencode($token);
 
             $mensaje = 
             "<h2>¡Bienvenido a nuestra aplicación!</h2>

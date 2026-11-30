@@ -8,7 +8,7 @@ class ValidadorPregunta
      * Sanitiza y valida los datos comunes a una pregunta (opciones, respuesta y categoría).
      * Devuelve ["ok" => false, "error" => ...] o ["ok" => true, "datos" => [...]].
      */
-    public static function validar($descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d, $respuesta_correcta, $categoria)
+    public static function validar($descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d, $respuesta_correcta, $categoria_id)
     {
         // Guardamos el texto tal cual; el escapado de HTML se hace al mostrarlo
         // (Mustache escapa por defecto). Así evitamos el doble escapado al editar.
@@ -19,7 +19,7 @@ class ValidadorPregunta
             'opcion_c'           => trim((string) $opcion_c),
             'opcion_d'           => trim((string) $opcion_d),
             'respuesta_correcta' => strtoupper(trim((string) $respuesta_correcta)),
-            'categoria'          => trim((string) $categoria),
+            'categoria_id'       => (int) $categoria_id,
         ];
 
         if ($datos['descripcion'] === "") {
@@ -46,7 +46,7 @@ class ValidadorPregunta
             return ["ok" => false, "error" => "Tenés que indicar la opción correcta (A, B, C o D)."];
         }
 
-        if (!in_array($datos['categoria'], ['Historia', 'Cultura', 'Deporte', 'Arte', 'Ciencia'], true)) {
+        if ($datos['categoria_id'] < 1) {
             return ["ok" => false, "error" => "La categoría seleccionada no es válida."];
         }
 

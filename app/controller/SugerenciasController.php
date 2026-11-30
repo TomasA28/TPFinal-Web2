@@ -8,11 +8,13 @@ class SugerenciasController
 {
     private $model;
     private $render;
+    private $categorias;
 
-    public function __construct($model, $render)
+    public function __construct($model, $render, $categoriasModel)
     {
         $this->model = $model;
         $this->render = $render;
+        $this->categorias = $categoriasModel;
     }
 
     public function show()
@@ -28,7 +30,10 @@ class SugerenciasController
         }
 
         $exito = Request::get('exito') !== null ? "La sugerencia ha sido enviada!" : null;
-        $this->render->renderiza("sugerenciasView", ["exito" => $exito]);
+        $this->render->renderiza("sugerenciasView", [
+            "exito" => $exito,
+            "categorias" => $this->categorias->listarParaSelect(true),
+        ]);
     }
 
     public function enviarSugerencia()
@@ -60,10 +65,10 @@ class SugerenciasController
         $opcion_c = Request::post('opcion_c');
         $opcion_d = Request::post('opcion_d');
         $respuesta_correcta = Request::post('respuesta_correcta');
-        $categoria = Request::post('categoria');
+        $categoriaId = Request::post('categoria_id');
 
         $resultado = $this->model->sugerir($usuarioId, $descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d,
-            $respuesta_correcta, $categoria);
+            $respuesta_correcta, $categoriaId);
 
         if ($esAjax) {
             if ($resultado['ok']) {
@@ -79,7 +84,10 @@ class SugerenciasController
             return;
         }
 
-        $this->render->renderiza("sugerenciasView", ["error" => $resultado['error']]);
+        $this->render->renderiza("sugerenciasView", [
+            "error" => $resultado['error'],
+            "categorias" => $this->categorias->listarParaSelect(true),
+        ]);
     }
 
     private function esJugador()

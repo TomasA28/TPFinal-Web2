@@ -4,13 +4,15 @@ namespace app\model;
 class SugerenciasModel
 {
     private $database;
+    private $categorias;
 
-    public function __construct($database)
+    public function __construct($database, $categoriasModel = null)
     {
         $this->database = $database;
+        $this->categorias = $categoriasModel ?? new CategoriasModel($database);
     }
 
-    public function sugerir($usuario_id, $descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d, $respuesta_correcta, $categoria)
+    public function sugerir($usuario_id, $descripcion, $opcion_a, $opcion_b, $opcion_c, $opcion_d, $respuesta_correcta, $categoria_id)
     {
         $validacion = ValidadorPregunta::validar(
             $descripcion,
@@ -19,7 +21,7 @@ class SugerenciasModel
             $opcion_c,
             $opcion_d,
             $respuesta_correcta,
-            $categoria
+            $categoria_id
         );
 
         if (!$validacion['ok']) {
@@ -27,11 +29,16 @@ class SugerenciasModel
         }
 
         $datos = $validacion['datos'];
+        $categoria = $this->categorias->getPorId($datos['categoria_id']);
+
+        if ($categoria === null || (int) $categoria['activa'] !== 1) {
+            return ["ok" => false, "error" => "La categoría seleccionada no está disponible.", "codigo" => "categoria"];
+        }
 
         try {
             $this->database->execute(
-                "INSERT INTO preguntas_sugeridas (usuario_id, descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO preguntas_sugeridas (usuario_id, descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     (int) $usuario_id,
                     $datos['descripcion'],
@@ -40,7 +47,7 @@ class SugerenciasModel
                     $datos['opcion_c'],
                     $datos['opcion_d'],
                     $datos['respuesta_correcta'],
-                    $datos['categoria']
+                    $datos['categoria_id']
                 ]
             );
         } catch (\PDOException $e) {
@@ -52,10 +59,12 @@ class SugerenciasModel
 
     public function listar($estado = 'pendiente', $pagina = 1, $porPagina = 10)
     {
-        $sql = "SELECT ps.*, u.usuario AS usuario_nombre, r.usuario AS revisor_nombre
-                FROM preguntas_sugeridas ps
-                INNER JOIN usuarios u ON u.id = ps.usuario_id
-                LEFT JOIN usuarios r ON r.id = ps.revisado_por";
+        $sql = "SELECT ps.*, u.usuario AS usuario_nombre, r.usuario AS revisor_nombre,
+                       c.nombre AS categoria, c.color AS color
+                 FROM preguntas_sugeridas ps
+                 INNER JOIN usuarios u ON u.id = ps.usuario_id
+                 INNER JOIN categorias c ON c.id = ps.categoria_id
+                 LEFT JOIN usuarios r ON r.id = ps.revisado_por";
         $parametros = [];
 
         if ($estado !== null && $estado !== 'todas') {
@@ -64,7 +73,7 @@ class SugerenciasModel
         }
 
         $sql .= " ORDER BY ps.creado_en DESC, ps.id DESC
-                 LIMIT " . (int) $porPagina . " OFFSET " . (int) (($pagina - 1) * $porPagina);
+                  LIMIT " . (int) $porPagina . " OFFSET " . (int) (($pagina - 1) * $porPagina);
 
         return $this->database->queryAll($sql, $parametros);
     }
@@ -87,9 +96,10 @@ class SugerenciasModel
     public function getPorId($id)
     {
         return $this->database->queryOne(
-            "SELECT ps.*, u.usuario AS usuario_nombre
+            "SELECT ps.*, u.usuario AS usuario_nombre, c.nombre AS categoria, c.color AS color
              FROM preguntas_sugeridas ps
              INNER JOIN usuarios u ON u.id = ps.usuario_id
+             INNER JOIN categorias c ON c.id = ps.categoria_id
              WHERE ps.id = ?",
             [(int) $id]
         );
@@ -107,6 +117,13 @@ class SugerenciasModel
             return ["ok" => false, "error" => "La sugerencia ya fue revisada.", "codigo" => "ya_revisado"];
         }
 
+        $categoriaId = (int) ($datos['categoria_id'] ?? $sugerencia['categoria_id']);
+        $categoria = $this->categorias->getPorId($categoriaId);
+
+        if ($categoria === null) {
+            return ["ok" => false, "error" => "La categoría seleccionada no existe.", "codigo" => "categoria"];
+        }
+
         $validacion = ValidadorPregunta::validar(
             $datos['descripcion'] ?? $sugerencia['descripcion'],
             $datos['opcion_a'] ?? $sugerencia['opcion_a'],
@@ -114,7 +131,7 @@ class SugerenciasModel
             $datos['opcion_c'] ?? $sugerencia['opcion_c'],
             $datos['opcion_d'] ?? $sugerencia['opcion_d'],
             $datos['respuesta_correcta'] ?? $sugerencia['respuesta_correcta'],
-            $datos['categoria'] ?? $sugerencia['categoria']
+            $categoriaId
         );
 
         if (!$validacion['ok']) {
@@ -125,7 +142,7 @@ class SugerenciasModel
 
         try {
             $this->database->execute(
-                "INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria, creado_por, origen)
+                "INSERT INTO preguntas (descripcion, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta, categoria_id, creado_por, origen)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'sugerencia')",
                 [
                     $pregunta['descripcion'],
@@ -134,7 +151,7 @@ class SugerenciasModel
                     $pregunta['opcion_c'],
                     $pregunta['opcion_d'],
                     $pregunta['respuesta_correcta'],
-                    $pregunta['categoria'],
+                    $pregunta['categoria_id'],
                     (int) $revisorId
                 ]
             );
@@ -151,7 +168,12 @@ class SugerenciasModel
             return ["ok" => false, "error" => "No se pudo aprobar la sugerencia. Probá de nuevo más tarde.", "codigo" => "operacion"];
         }
 
-        return ["ok" => true, "pregunta_id" => $preguntaId];
+        return [
+            "ok" => true,
+            "pregunta_id" => $preguntaId,
+            "categoria_inactiva" => (int) $categoria['activa'] !== 1,
+            "categoria_nombre" => $categoria['nombre'],
+        ];
     }
 
     public function rechazar($id, $motivo, $revisorId)

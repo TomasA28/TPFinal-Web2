@@ -96,8 +96,9 @@ class ReportesModel
     public function getPreguntaParaReportar($preguntaId, $usuarioId)
     {
         return $this->database->queryOne(
-            "SELECT p.id, p.descripcion, p.categoria
+            "SELECT p.id, p.descripcion, c.nombre AS categoria
              FROM preguntas p
+             INNER JOIN categorias c ON c.id = p.categoria_id
              WHERE p.id = ?
                AND EXISTS (
                    SELECT 1 FROM respuestas r

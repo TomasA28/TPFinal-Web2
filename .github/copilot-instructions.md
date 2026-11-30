@@ -24,7 +24,6 @@ There is no build step, package manifest, test framework, or configured linter.
 - PHP syntax checks do not require a build tool:
 
   ```bash
-  php -l app/controller/ReporteController.php
   find app helper index.php -name '*.php' -print0 | xargs -0 -n1 php -l
   ```
 
