@@ -1,11 +1,7 @@
 <?php
 
-/**
- * Control de acceso centralizado.
- *
- * index.php llama a verificar() antes de despachar cualquier controller/method,
- * de modo que la política de roles vive en un solo lugar y no se repite en
- * cada controlador.
+/*
+ index.php llama a verificar() antes de despachar cualquier controller/method
  */
 class Autorizacion
 {
@@ -13,19 +9,12 @@ class Autorizacion
     public const EDITOR  = 'editor';
     public const ADMIN   = 'administrador';
 
-    /** Cualquier usuario con sesión, sin importar el rol. */
     private const CON_SESION = '*';
 
-    /**
-     * Política de acceso por controlador.
-     *
-     * null          → público, no requiere sesión
-     * CON_SESION    → requiere sesión, cualquier rol
-     * string|array  → roles permitidos (también requiere sesión)
-     *
-     * La regla es por controlador porque todos sus métodos públicos exigen
-     * lo mismo. Los controladores que no figuren acá se tratan como públicos,
-     * igual que hace Router con un controlador desconocido.
+    /*
+     null: público, no requiere sesión
+     CON_SESION: requiere sesión, cualquier rol
+     string|array: roles permitidos (también requiere sesión)
      */
     private const PERMISOS = [
         // Públicos
@@ -54,7 +43,6 @@ class Autorizacion
         return $_SESSION['rol'] ?? null;
     }
 
-    /** Normaliza el nombre del controlador que viene de la URL. */
     public static function normalizar($controller)
     {
         if (!is_string($controller)) {
@@ -66,7 +54,6 @@ class Autorizacion
         return $controller === '' ? 'home' : $controller;
     }
 
-    /** Detecta pedidos AJAX para responder con JSON en vez de un redirect. */
     public static function esAjax()
     {
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
